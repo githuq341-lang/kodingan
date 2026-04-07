@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Saga | Tambah Kelas</title>
+  
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz@14..32&display=swap" rel="stylesheet">
+  
+  <style>
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: .5; }
+    }
+    .animate-pulse-slow {
+      animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-700 antialiased">
+
+<!-- WRAPPER: flex for sidebar + content -->
+<div class="flex min-h-screen">
+  
+  <!-- ===== SIDEBAR (SAMA PERSIS DENGAN DASHBOARD) ===== -->
+  <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out z-50 w-72 bg-gradient-to-b from-slate-900 to-slate-800 text-white flex flex-col shadow-2xl lg:shadow-none">
+    
+    <!-- Sidebar Header -->
+    <div class="px-6 py-8 border-b border-white/10">
+      <h2 class="text-xl font-bold flex items-center gap-3">
+        <i class="fas fa-shield-alt text-cyan-400 bg-white/10 p-2 rounded-lg"></i>
+        Admin Panel
+      </h2>
+    </div>
+    
+    <!-- Navigation Links -->
+    <nav class="flex-1 px-4 py-6 space-y-1">
+      <a href="admin.html" class="flex items-center gap-4 px-4 py-3 rounded-xl text-white/80 hover:bg-white/10 hover:text-white transition-all duration-200">
+        <i class="fas fa-tachometer-alt w-5"></i>
+        <span class="font-medium">Dashboard</span>
+      </a>
+      <a href="kartu.html" class="flex items-center gap-4 px-4 py-3 rounded-xl text-white/80 hover:bg-white/10 hover:text-white transition-all duration-200">
+        <i class="fas fa-id-card w-5"></i>
+        Kartu Siswa
+      </a>
+      <a href="rekap.html" class="flex items-center gap-4 px-4 py-3 rounded-xl text-white/80 hover:bg-white/10 hover:text-white transition-all duration-200">
+        <i class="fas fa-file-alt w-5"></i>
+        Rekap Siswa
+      </a>
+      <a href="kelas.html" class="flex items-center gap-4 px-4 py-3 rounded-xl text-white/80 hover:bg-white/10 hover:text-white transition-all duration-200">
+        <i class="fas fa-file-medical w-5"></i>
+        Kelas Siswa
+      </a>
+      <a href="#" class="flex items-center gap-4 px-4 py-3 rounded-xl text-white/80 hover:bg-white/10 hover:text-white transition-all duration-200">
+        <i class="fas fa-chart-bar w-5"></i>
+        Laporan
+      </a>
+      <a href="#" class="flex items-center gap-4 px-4 py-3 rounded-xl text-white/80 hover:bg-white/10 hover:text-white transition-all duration-200">
+        <i class="fas fa-cog w-5"></i>
+        Pengaturan
+      </a>
+    </nav>
+    
+    <!-- Sidebar Footer -->
+    <div class="p-6 border-t border-white/10">
+      <div class="flex items-center gap-3 mb-4">
+        <div class="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-violet-500 flex items-center justify-center font-bold text-white">
+          A
+        </div>
+        <div>
+          <h4 class="text-sm font-semibold">Administrator</h4>
+          <p class="text-xs text-white/60">Super Admin</p>
+        </div>
+      </div>
+      <button onclick="logout()" class="w-full flex items-center justify-center gap-3 px-4 py-2.5 bg-rose-500/20 hover:bg-rose-500/30 text-rose-400 hover:text-rose-300 rounded-xl font-medium transition-colors duration-200">
+        <i class="fas fa-sign-out-alt"></i>
+        Logout
+      </button>
+    </div>
+  </aside>
+  
+  <!-- ===== MAIN CONTENT ===== -->
+  <main class="flex-1 lg:ml-0 ml-0 transition-all duration-300">
+    
+    <!-- Navbar (SAMA PERSIS DENGAN DASHBOARD) -->
+    <header class="bg-white/70 backdrop-blur-sm border-b border-slate-200 sticky top-0 z-40 px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center shadow-sm">
+      <div class="flex items-center gap-4">
+        <button id="menuToggle" class="lg:hidden text-slate-600 hover:text-slate-900 text-2xl">
+          <i class="fas fa-bars"></i>
+        </button>
+        <h1 class="text-xl sm:text-2xl font-bold text-slate-800 flex items-center gap-3">
+          <i class="fas fa-plus-circle text-blue-600"></i>
+          Tambah Kelas
+        </h1>
+      </div>
+      
+      <div class="flex items-center gap-4">
+        <button class="relative p-2 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-full transition">
+          <i class="fas fa-bell text-xl"></i>
+          <span class="absolute top-1 right-1 w-2 h-2 bg-rose-500 rounded-full ring-2 ring-white"></span>
+        </button>
+        <div class="flex items-center gap-2 bg-gradient-to-r from-blue-600 to-violet-600 text-white px-4 py-2 rounded-full shadow-lg shadow-blue-600/20">
+          <i class="far fa-clock"></i>
+          <span id="realtime-clock" class="font-mono font-semibold">00:00:00</span>
+        </div>
+      </div>
+    </header>
+    
+    <!-- Page Container -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      
+      <!-- Form Tambah Kelas Card -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 mb-8">
+        <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2 mb-6">
+          <i class="fas fa-school text-blue-600"></i> 
+          Form Tambah Kelas Baru
+        </h2>
+        
+        <form id="formTambahKelas" class="space-y-5">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <!-- Jurusan -->
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-2">
+                <i class="fas fa-building mr-1 text-slate-400"></i> Jurusan
+              </label>
+              <select id="jurusan" class="w-full p-3 border border-slate-200 rounded-xl bg-slate-50 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition">
+                <option value="">Pilih Jurusan</option>
+                <option value="RPL">Rekayasa Perangkat Lunak (RPL)</option>
+                <option value="TO">Teknik Otomasi (TO)</option>
+                <option value="MP">Multimedia Produksi (MP)</option>
+                <option value="PH">Perhotelan (PH)</option>
+              </select>
+            </div>
+            
+            <!-- Tingkat -->
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-2">
+                <i class="fas fa-layer-group mr-1 text-slate-400"></i> Tingkat
+              </label>
+              <select id="tingkat" class="w-full p-3 border border-slate-200 rounded-xl bg-slate-50 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition">
+                <option value="">Pilih Tingkat</option>
+                <option value="10">10 (Kelas X)</option>
+                <option value="11">11 (Kelas XI)</option>
+                <option value="12">12 (Kelas XII)</option>
+              </select>
+            </div>
+            
+            <!-- Nomor Rombel -->
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-2">
+                <i class="fas fa-hashtag mr-1 text-slate-400"></i> Nomor Rombel
+              </label>
+              <input type="number" id="nomor" placeholder="Contoh: 1, 2, 3" class="w-full p-3 border border-slate-200 rounded-xl bg-slate-50 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition">
+            </div>
+            
+            <!-- Wali Kelas -->
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-2">
+                <i class="fas fa-chalkboard-user mr-1 text-slate-400"></i> Wali Kelas
+              </label>
+              <input type="text" id="waliKelas" placeholder="Nama lengkap + gelar (contoh: Budi Santoso, S.Pd)" class="w-full p-3 border border-slate-200 rounded-xl bg-slate-50 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition">
+            </div>
+          </div>
+          
+          <!-- Preview Nama Kelas -->
+          <div class="bg-slate-50 rounded-xl p-4 border border-slate-200">
+            <p class="text-sm text-slate-500 mb-1">Preview Nama Kelas:</p>
+            <p id="previewKelas" class="text-lg font-semibold text-slate-800">-</p>
+          </div>
+          
+          <!-- Tombol Submit -->
+          <div class="flex justify-end gap-3 pt-3">
+            <button type="reset" class="px-6 py-2.5 border border-slate-300 rounded-xl text-slate-600 hover:bg-slate-50 transition font-medium">
+              Reset
+            </button>
+            <button type="submit" class="px-6 py-2.5 bg-gradient-to-r from-blue-600 to-violet-600 hover:from-blue-700 hover:to-violet-700 text-white rounded-xl shadow-lg shadow-blue-600/20 transition font-medium flex items-center gap-2">
+              <i class="fas fa-save"></i> Simpan Kelas
+            </button>
+          </div>
+        </form>
+      </div>
+      
+      <!-- ========== LIST SEMUA KELAS (RPL, TO, MP, PH) ========== -->
+      
+      <!-- 1. REKAYASA PERANGKAT LUNAK (RPL) -->
+      <div class="mb-10">
+        <div class="flex items-center gap-3 mb-4">
+          <div class="h-8 w-1 bg-blue-500 rounded-full"></div>
+          <h2 class="text-xl font-bold text-slate-800">Rekayasa Perangkat Lunak (RPL)</h2>
+          <span class="bg-blue-100 text-blue-700 text-xs font-semibold px-3 py-1 rounded-full">• 9 Kelas • 0 Siswa</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          <!-- 10 RPL 1 -->
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden hover:shadow-md transition">
+            <div class="p-5">
+              <div class="flex justify-between items-start">
+                <div>
+                  <div class="flex items-center gap-2 mb-1">
+                    <span class="text-xs font-bold bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full">RPL</span>
+                    <span class="text-xs text-slate-400">Kelas</span>
+                  </div>
+                  <h3 class="text-xl font-bold text-slate-800">10 RPL 1</h3>
+                  <p class="text-sm text-slate-600 mt-1">Budi Santoso, S.Pd</p>
+                </div>
+                <i class="fas fa-users text-slate-300 text-xl"></i>
+              </div>
+              <div class="mt-4 flex justify-between items-center border-t pt-3 border-slate-100">
+                <div class="flex items-center gap-1 text-slate-500 text-sm">
+                  <i class="fas fa-user-graduate"></i>
+                  <span>0 Siswa</span>
+                </div>
+                <button class="text-blue-600 text-sm font-medium hover:bg-blue-50 px-3 py-1 rounded-lg transition">Lihat Siswa →</button>
+              </div>
+            </div>
+          </div>
+          <!-- 10 RPL 2 -->
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+            <div class="flex justify-between items-start"><div><div class="flex items-center gap-2 mb-1"><span class="text-xs font-bold bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full">RPL</span><span class="text-xs text-slate-400">Kelas</span></div><h3 class="text-xl font-bold text-slate-800">10 RPL 2</h3><p class="text-sm text-slate-600 mt-1">Siti Nurhaliza, S.Pd</p></div><i class="fas fa-users text-slate-300 text-xl"></i></div>
+            <div class="mt-4 flex justify-between items-center border-t pt-3 border-slate-100"><div class="flex items-center gap-1 text-slate-500 text-sm"><i class="fas fa-user-graduate"></i><span>0 Siswa</span></div><button class="text-blue-600 text-sm font-medium hover:bg-blue-50 px-3 py-1 rounded-lg">Lihat Siswa →</button></div>
+          </div>
+          <!-- 10 RPL 3 -->
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+            <div class="flex justify-between items-start"><div><div class="flex items-center gap-2 mb-1"><span class="text-xs font-bold bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full">RPL</span><span class="text-xs text-slate-400">Kelas</span></div><h3 class="text-xl font-bold text-slate-800">10 RPL 3</h3><p class="text-sm text-slate-600 mt-1">Ahmad Darmawan, S.Pd</p></div><i class="fas fa-users text-slate-300 text-xl"></i></div>
+            <div class="mt-4 flex justify-between items-center border-t pt-3 border-slate-100"><div class="flex items-center gap-1 text-slate-500 text-sm"><i class="fas fa-user-graduate"></i><span>0 Siswa</span></div><button class="text-blue-600 text-sm font-medium hover:bg-blue-50 px-3 py-1 rounded-lg">Lihat Siswa →</button></div>
+          </div>
+          <!-- 11 RPL 1 -->
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5"><div class="flex justify-between items-start"><div><div class="flex items-center gap-2 mb-1"><span class="text-xs font-bold bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full">RPL</span><span class="text-xs text-slate-400">Kelas</span></div><h3 class="text-xl font-bold text-slate-800">11 RPL 1</h3><p class="text-sm text-slate-600">Rina Melati, S.Pd</p></div><i class="fas fa-users text-slate-300"></i></div><div class="mt-4 flex justify-between border-t pt-3"><div class="text-slate-500 text-sm"><i class="fas fa-user-graduate"></i> 0 Siswa</div><button class="text-blue-600 text-sm">Lihat Siswa →</button></div></div>
+          <!-- 11 RPL 2 -->
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5"><div class="flex justify-between items-start"><div><div class="flex items-center gap-2 mb-1"><span class="text-xs font-bold bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full">RPL</span><span class="text-xs text-slate-400">Kelas</span></div><h3 class="text-xl font-bold text-slate-800">11 RPL 2</h3><p class="text-sm text-slate-600">Dedi Kusnadi, S.Pd</p></div><i class="fas fa-users text-slate-300"></i></div><div class="mt-4 flex justify-between border-t pt-3"><div><i class="fas fa-user-graduate"></i> 0 Siswa</div><button class="text-blue-600">Lihat Siswa →</button></div></div>
+          <!-- 11 RPL 3 -->
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5"><div class="flex justify-between"><div><div class="flex gap-2"><span class="text-xs font-bold bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full">RPL</span></div><h3 class="text-xl font-bold">11 RPL 3</h3><p class="text-sm">Linda Sari, S.Pd</p></div><i class="fas fa-users text-slate-300"></i></div><div class="mt-4 flex justify-between border-t pt-3"><span><i class="fas fa-user-graduate"></i> 0 Siswa</span><button class="text-blue-600 text-sm">Lihat Siswa →</button></div></div>
+          <!-- 12 RPL 1,2,3 -->
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5"><div><div class="flex gap-2"><span class="bg-blue-100 text-blue-700 text-xs px-2 rounded-full">RPL</span></div><h3 class="text-xl font-bold">12 RPL 1</h3><p class="text-sm">Joko Susanto, S.Pd</p></div><div class="flex justify-between mt-3 pt-2 border-t"><span><i class="fas fa-user-graduate"></i> 0 Siswa</span><button class="text-blue-600">Lihat Siswa →</button></div></div>
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5"><div><div class="flex gap-2"><span class="bg-blue-100 text-blue-700 text-xs px-2 rounded-full">RPL</span></div><h3 class="text-xl font-bold">12 RPL 2</h3><p class="text-sm">Maya Indah, S.Pd</p></div><div class="flex justify-between mt-3 pt-2 border-t"><span><i class="fas fa-user-graduate"></i> 0 Siswa</span><button class="text-blue-600">Lihat Siswa →</button></div></div>
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5"><div><div class="flex gap-2"><span class="bg-blue-100 text-blue-700 text-xs px-2 rounded-full">RPL</span></div><h3 class="text-xl font-bold">12 RPL 3</h3><p class="text-sm">Rudi Hartono, S.Pd</p></div><div class="flex justify-between mt-3 pt-2 border-t"><span><i class="fas fa-user-graduate"></i> 0 Siswa</span><button class="text-blue-600">Lihat Siswa →</button></div></div>
+        </div>
+      </div>
+
+      <!-- 2. TEKNIK OTOMASI (TO) -->
+      <div class="mb-10">
+        <div class="flex items-center gap-3 mb-4"><div class="h-8 w-1 bg-emerald-500 rounded-full"></div><h2 class="text-xl font-bold text-slate-800">Teknik Otomasi (TO)</h2><span class="bg-emerald-100 text-emerald-700 text-xs font-semibold px-3 py-1 rounded-full">• 9 Kelas • 0 Siswa</span></div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          <div class="bg-white rounded-2xl border p-5"><div><div class="inline-block bg-emerald-100 text-emerald-700 text-xs px-2 py-0.5 rounded-full">TO</div><h3 class="text-xl font-bold mt-1">10 TO 1</h3><p class="text-sm">Surya Pratama, S.T</p></div><div class="flex justify-between mt-3 pt-2 border-t"><span><i class="fas fa-user-graduate"></i> 0 Siswa</span><button class="text-blue-600">Lihat Siswa →</button></div></div>
+          <div class="bg-white rounded-2xl border p-5"><div><div class="inline-block bg-emerald-100 text-emerald-700 text-xs px-2 py-0.5 rounded-full">TO</div><h3 class="text-xl font-bold mt-1">10 TO 2</h3><p class="text-sm">Dewi Anggraini, S.T</p></div><div class="flex justify-between mt-3 pt-2 border-t"><span>0 Siswa</span><button class="text-blue-600">Lihat Siswa →</button></div></div>
+          <div class="bg-white rounded-2xl border p-5"><div><div class="inline-block bg-emerald-100 text-emerald-700 text-xs px-2 py-0.5 rounded-full">TO</div><h3 class="text-xl font-bold">10 TO 3</h3><p class="text-sm">Agus Setiawan, S.T</p></div><div class="flex justify-between mt-3 pt-2 border-t"><span>0 Siswa</span><button class="text-blue-600">Lihat Siswa →</button></div></div>
+          <div class="bg-white rounded-2xl border p-5"><div><div class="inline-block bg-emerald-100 px-2 rounded-full text-xs">TO</div><h3 class="text-xl font-bold">11 TO 1</h3><p>Rina Wati, S.T</p></div><div class="flex justify-between mt-3 border-t pt-2"><span>0 Siswa</span><button class="text-blue-600">Lihat Siswa →</button></div></div>
+          <div class="bg-white rounded-2xl border p-5"><div><div class="inline-block bg-emerald-100 px-2 rounded-full text-xs">TO</div><h3 class="text-xl font-bold">11 TO 2</h3><p>Bambang Supriyadi, S.T</p></div><div class="flex justify-between mt-3 border-t pt-2"><span>0 Siswa</span><button class="text-blue-600">Lihat Siswa →</button></div></div>
+          <div class="bg-white rounded-2xl border p-5"><div><div class="inline-block bg-emerald-100 px-2 rounded-full text-xs">TO</div><h3 class="text-xl font-bold">11 TO 3</h3><p>Sari Dewi, S.T</p></div><div class="flex justify-between mt-3 border-t pt-2"><span>0 Siswa</span><button class="text-blue-600">Lihat Siswa →</button></div></div>
+          <div class="bg-white rounded-2xl border p-5"><div><div class="inline-block bg-emerald-100 px-2 rounded-full text-xs">TO</div><h3 class="text-xl font-bold">12 TO 1</h3><p>Hendra Gunawan, S.T</p></div><div class="flex justify-between mt-3 border-t pt-2"><span>0 Siswa</span><button class="text-blue-600">Lihat Siswa →</button></div></div>
+          <div class="bg-white rounded-2xl border p-5"><div><div class="inline-block bg-emerald-100 px-2 rounded-full text-xs">TO</div><h3 class="text-xl font-bold">12 TO 2</h3><p>Ani Lestari, S.T</p></div><div class="flex justify-between mt-3 border-t pt-2"><span>0 Siswa</span><button class="text-blue-600">Lihat Siswa →</button></div></div>
+          <div class="bg-white rounded-2xl border p-5"><div><div class="inline-block bg-emerald-100 px-2 rounded-full text-xs">TO</div><h3 class="text-xl font-bold">12 TO 3</h3><p>Joni Marbun, S.T</p></div><div class="flex justify-between mt-3 border-t pt-2"><span>0 Siswa</span><button class="text-blue-600">Lihat Siswa →</button></div></div>
+        </div>
+      </div>
+
+      <!-- 3. MULTIMEDIA PRODUKSI (MP) -->
+      <div class="mb-10">
+        <div class="flex items-center gap-3 mb-4"><div class="h-8 w-1 bg-amber-500 rounded-full"></div><h2 class="text-xl font-bold">Multimedia Produksi (MP)</h2><span class="bg-amber-100 text-amber-700 text-xs px-3 py-1 rounded-full">• 9 Kelas • 0 Siswa</span></div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          <div class="bg-white rounded-2xl border p-5"><div><span class="bg-amber-100 text-amber-800 text-xs px-2 rounded-full">MP</span><h3 class="text-xl font-bold">10 MP 1</h3><p>Lina Marlina, S.Sn</p></div><div class="flex justify-between mt-3 pt-2 border-t"><span>0 Siswa</span><button class="text-blue-600">Lihat Siswa →</button></div></div>
+          <div class="bg-white rounded-2xl border p-5"><div><span class="bg-amber-100 text-amber-800 text-xs px-2 rounded-full">MP</span><h3 class="text-xl font-bold">10 MP 2</h3><p>Rizki Fauzi, S.Sn</p></div><div class="flex justify-between mt-3 pt-2 border-t"><span>0 Siswa</span><button class="text-blue-600">Lihat Siswa →</button></div></div>
+          <div class="bg-white rounded-2xl border p-5"><div><span class="bg-amber-100 text-amber-800 text-xs px-2 rounded-full">MP</span><h3 class="text-xl font-bold">10 MP 3</h3><p>Siska Amelia, S.Sn</p></div><div class="flex justify-between mt-3 pt-2 border-t"><span>0 Siswa</span><button class="text-blue-600">Lihat Siswa →</button></div></div>
+          <div class="bg-white rounded-2xl border p-5"><div><span class="bg-amber-100 px-2 rounded-full text-xs">MP</span><h3 class="text-xl font-bold">11 MP 1</h3><p>Fajar Nugroho, S.Sn</p></div><div class="flex justify-between mt-3 pt-2 border-t"><span>0 Siswa</span><button class="text-blue-600">Lihat Siswa →</button></div></div>
+          <div class="bg-white rounded-2xl border p-5"><div><span class="bg-amber-100 px-2 rounded-full text-xs">MP</span><h3 class="text-xl font-bold">11 MP 2</h3><p>Nina Susanti, S.Sn</p></div><div class="flex justify-between mt-3 pt-2 border-t"><span>0 Siswa</span><button class="text-blue-600">Lihat Siswa →</button></div></div>
+          <div class="bg-white rounded-2xl border p-5"><div><span class="bg-amber-100 px-2 rounded-full text-xs">MP</span><h3 class="text-xl font-bold">11 MP 3</h3><p>Arif Rahman, S.Sn</p></div><div class="flex justify-between mt-3 pt-2 border-t"><span>0 Siswa</span><button class="text-blue-600">Lihat Siswa →</button></div></div>
+          <div class="bg-white rounded-2xl border p-5"><div><span class="bg-amber-100 px-2 rounded-full text-xs">MP</span><h3 class="text-xl font-bold">12 MP 1</h3><p>Dian Permatasari, S.Sn</p></div><div class="flex justify-between mt-3 pt-2 border-t"><span>0 Siswa</span><button class="text-blue-600">Lihat Siswa →</button></div></div>
+          <div class="bg-white rounded-2xl border p-5"><div><span class="bg-amber-100 px-2 rounded-full text-xs">MP</span><h3 class="text-xl font-bold">12 MP 2</h3><p>Eko Prasetyo, S.Sn</p></div><div class="flex justify-between mt-3 pt-2 border-t"><span>0 Siswa</span><button class="text-blue-600">Lihat Siswa →</button></div></div>
+          <div class="bg-white rounded-2xl border p-5"><div><span class="bg-amber-100 px-2 rounded-full text-xs">MP</span><h3 class="text-xl font-bold">12 MP 3</h3><p>Mila Kurnia, S.Sn</p></div><div class="flex justify-between mt-3 pt-2 border-t"><span>0 Siswa</span><button class="text-blue-600">Lihat Siswa →</button></div></div>
+        </div>
+      </div>
+
+      <!-- 4. PERHOTELAN (PH) -->
+      <div class="mb-6">
+        <div class="flex items-center gap-3 mb-4"><div class="h-8 w-1 bg-rose-500 rounded-full"></div><h2 class="text-xl font-bold">Perhotelan (PH)</h2><span class="bg-rose-100 text-rose-700 text-xs px-3 py-1 rounded-full">• 9 Kelas • 0 Siswa</span></div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          <div class="bg-white rounded-2xl border p-5"><div><span class="bg-rose-100 text-rose-700 text-xs px-2 rounded-full">PH</span><h3 class="text-xl font-bold">10 PH 1</h3><p>Ratna Sari, S.Par</p></div><div class="flex justify-between mt-3 pt-2 border-t"><span>0 Siswa</span><button class="text-blue-600">Lihat Siswa →</button></div></div>
+          <div class="bg-white rounded-2xl border p-5"><div><span class="bg-rose-100 text-rose-700 text-xs px-2 rounded-full">PH</span><h3 class="text-xl font-bold">10 PH 2</h3><p>Wahyu Hidayat, S.Par</p></div><div class="flex justify-between mt-3 pt-2 border-t"><span>0 Siswa</span><button class="text-blue-600">Lihat Siswa →</button></div></div>
+          <div class="bg-white rounded-2xl border p-5"><div><span class="bg-rose-100 text-rose-700 text-xs px-2 rounded-full">PH</span><h3 class="text-xl font-bold">10 PH 3</h3><p>Santi Purnama, S.Par</p></div><div class="flex justify-between mt-3 pt-2 border-t"><span>0 Siswa</span><button class="text-blue-600">Lihat Siswa →</button></div></div>
+          <div class="bg-white rounded-2xl border p-5"><div><span class="bg-rose-100 px-2 rounded-full text-xs">PH</span><h3 class="text-xl font-bold">11 PH 1</h3><p>Rudi Hermawan, S.Par</p></div><div class="flex justify-between mt-3 pt-2 border-t"><span>0 Siswa</span><button class="text-blue-600">Lihat Siswa →</button></div></div>
+          <div class="bg-white rounded-2xl border p-5"><div><span class="bg-rose-100 px-2 rounded-full text-xs">PH</span><h3 class="text-xl font-bold">11 PH 2</h3><p>Yuni Astuti, S.Par</p></div><div class="flex justify-between mt-3 pt-2 border-t"><span>0 Siswa</span><button class="text-blue-600">Lihat Siswa →</button></div></div>
+          <div class="bg-white rounded-2xl border p-5"><div><span class="bg-rose-100 px-2 rounded-full text-xs">PH</span><h3 class="text-xl font-bold">11 PH 3</h3><p>Adi Saputra, S.Par</p></div><div class="flex justify-between mt-3 pt-2 border-t"><span>0 Siswa</span><button class="text-blue-600">Lihat Siswa →</button></div></div>
+          <div class="bg-white rounded-2xl border p-5"><div><span class="bg-rose-100 px-2 rounded-full text-xs">PH</span><h3 class="text-xl font-bold">12 PH 1</h3><p>Maya Sari, S.Par</p></div><div class="flex justify-between mt-3 pt-2 border-t"><span>0 Siswa</span><button class="text-blue-600">Lihat Siswa →</button></div></div>
+          <div class="bg-white rounded-2xl border p-5"><div><span class="bg-rose-100 px-2 rounded-full text-xs">PH</span><h3 class="text-xl font-bold">12 PH 2</h3><p>Hadi Pranoto, S.Par</p></div><div class="flex justify-between mt-3 pt-2 border-t"><span>0 Siswa</span><button class="text-blue-600">Lihat Siswa →</button></div></div>
+          <div class="bg-white rounded-2xl border p-5"><div><span class="bg-rose-100 px-2 rounded-full text-xs">PH</span><h3 class="text-xl font-bold">12 PH 3</h3><p>Rina Fitriani, S.Par</p></div><div class="flex justify-between mt-3 pt-2 border-t"><span>0 Siswa</span><button class="text-blue-600">Lihat Siswa →</button></div></div>
+        </div>
+      </div>
+      
+      <!-- Footer -->
+      <footer class="mt-12 pt-6 border-t border-slate-200 text-center text-sm text-slate-400">
+        <p>© 2026 Smart Saga Attendance System • Versi 3.1 • Tambah Kelas</p>
+        <p class="text-xs mt-1">Terakhir diperbarui: <span id="last-updated">-</span></p>
+      </footer>
+    </div>
+  </main>
+</div>
+
+<!-- Overlay for mobile sidebar -->
+<div id="sidebarOverlay" class="fixed inset-0 bg-black/50 lg:hidden z-40 hidden"></div>
+
+<script>
+// Clock
+function updateClock() {
+  const now = new Date();
+  document.getElementById("realtime-clock").textContent = now.toLocaleTimeString("id-ID", { hour12: false });
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// Update last updated
+document.getElementById("last-updated").textContent = new Date().toLocaleTimeString("id-ID");
+
+// Preview nama kelas
+const jurusanSelect = document.getElementById('jurusan');
+const tingkatSelect = document.getElementById('tingkat');
+const nomorInput = document.getElementById('nomor');
+const previewSpan = document.getElementById('previewKelas');
+
+function updatePreview() {
+  const jurusan = jurusanSelect.value;
+  const tingkat = tingkatSelect.value;
+  const nomor = nomorInput.value;
+  
+  if (jurusan && tingkat && nomor) {
+    previewSpan.textContent = `${tingkat} ${jurusan} ${nomor}`;
+  } else if (jurusan && tingkat) {
+    previewSpan.textContent = `${tingkat} ${jurusan} ?`;
+  } else if (jurusan) {
+    previewSpan.textContent = `? ${jurusan} ?`;
+  } else {
+    previewSpan.textContent = '-';
+  }
+}
+
+jurusanSelect.addEventListener('change', updatePreview);
+tingkatSelect.addEventListener('change', updatePreview);
+nomorInput.addEventListener('input', updatePreview);
+
+// Form submit
+document.getElementById('formTambahKelas').addEventListener('submit', function(e) {
+  e.preventDefault();
+  
+  const jurusan = jurusanSelect.value;
+  const tingkat = tingkatSelect.value;
+  const nomor = nomorInput.value;
+  const waliKelas = document.getElementById('waliKelas').value;
+  
+  if (!jurusan || !tingkat || !nomor || !waliKelas) {
+    alert('Harap lengkapi semua field!');
+    return;
+  }
+  
+  // Simulasi simpan (bisa dihubungkan ke backend)
+  alert(`Kelas ${tingkat} ${jurusan} ${nomor} dengan wali kelas ${waliKelas} berhasil ditambahkan!`);
+  
+  // Reset form
+  this.reset();
+  updatePreview();
+});
+
+// Mobile menu toggle
+const menuToggle = document.getElementById('menuToggle');
+const sidebar = document.getElementById('sidebar');
+const overlay = document.getElementById('sidebarOverlay');
+
+if (menuToggle) {
+  menuToggle.addEventListener('click', () => {
+    sidebar.classList.toggle('-translate-x-full');
+    overlay.classList.toggle('hidden');
+  });
+  overlay.addEventListener('click', () => {
+    sidebar.classList.add('-translate-x-full');
+    overlay.classList.add('hidden');
+  });
+}
+
+// Logout function
+function logout() {
+  if (confirm('Yakin ingin logout?')) {
+    // Redirect ke login
+    window.location.href = '/loginadminguru.html';
+  }
+}
+</script>
+
+</body>
+</html>

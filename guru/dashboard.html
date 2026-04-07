@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Saga | Dashboard Guru</title>
+
+  <!-- FONT -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- ICON -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <!-- TAILWIND -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: {
+              50: '#f0f4ff',
+              100: '#e0e7ff',
+              200: '#c7d2fe',
+              300: '#a5b4fc',
+              400: '#818cf8',
+              500: '#667eea',
+              600: '#5a67d8',
+              700: '#4c51bf',
+              800: '#3730a3',
+              900: '#312e81'
+            },
+            secondary: {
+              50: '#faf5ff',
+              100: '#f3e8ff',
+              200: '#e9d5ff',
+              300: '#d8b4fe',
+              400: '#c084fc',
+              500: '#764ba2',
+              600: '#6b46c1',
+              700: '#5b21b6',
+              800: '#4c1d95',
+              900: '#3b0764'
+            },
+            success: '#10b981',
+            warning: '#f59e0b',
+            danger: '#ef4444',
+            info: '#3b82f6'
+          },
+          fontFamily: {
+            poppins: ['Poppins', 'sans-serif']
+          },
+          boxShadow: {
+            'soft': '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)',
+            'card': '0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)',
+            'hover': '0 20px 40px -10px rgba(0, 0, 0, 0.15)'
+          },
+          borderRadius: {
+            'xl': '1rem',
+            '2xl': '1.5rem'
+          },
+          animation: {
+            'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+            'fade-in': 'fadeIn 0.5s ease-in-out',
+            'slide-up': 'slideUp 0.3s ease-out',
+            'slide-in': 'slideIn 0.3s ease-out'
+          },
+          keyframes: {
+            fadeIn: {
+              '0%': { opacity: '0' },
+              '100%': { opacity: '1' }
+            },
+            slideUp: {
+              '0%': { transform: 'translateY(10px)', opacity: '0' },
+              '100%': { transform: 'translateY(0)', opacity: '1' }
+            },
+            slideIn: {
+              '0%': { transform: 'translateX(-100%)' },
+              '100%': { transform: 'translateX(0)' }
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    * {
+      font-family: 'Poppins', sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #f0f4ff 0%, #f8fafc 100%);
+      min-height: 100vh;
+    }
+
+    .glass-card {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .stat-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+    }
+
+    .badge {
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .hover-lift {
+      transition: all 0.3s ease;
+    }
+
+    .hover-lift:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--tw-shadow-hover);
+    }
+
+    .scrollbar-thin {
+      scrollbar-width: thin;
+      scrollbar-color: #cbd5e1 transparent;
+    }
+
+    .scrollbar-thin::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    .scrollbar-thin::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .scrollbar-thin::-webkit-scrollbar-thumb {
+      background-color: #cbd5e1;
+      border-radius: 20px;
+    }
+
+    .sidebar-link {
+      transition: all 0.2s ease;
+      color: #4b5563;
+    }
+
+    .sidebar-link:hover {
+      background: rgba(102, 126, 234, 0.1);
+      color: #1f2937;
+      transform: translateX(5px);
+    }
+
+    .sidebar-link.active {
+      background: linear-gradient(90deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+      color: #4c51bf;
+    }
+
+    .sidebar-link.active div:first-child {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+    }
+
+    .sidebar-link.active i {
+      color: white !important;
+    }
+
+    .mobile-menu-overlay {
+      background: rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(4px);
+    }
+
+    .sidebar-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 1000;
+    }
+    
+    .sidebar-overlay.show {
+      display: block;
+    }
+
+    .sidebar-container {
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sidebar-content {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+
+    .status-badge {
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+  </style>
+</head>
+
+<body class="font-poppins text-gray-800 overflow-x-hidden">
+
+<!-- MOBILE MENU BUTTON -->
+<div class="lg:hidden fixed top-6 left-6 z-50">
+  <button id="mobile-menu-button" class="w-12 h-12 bg-white rounded-xl shadow-card flex items-center justify-center">
+    <i class="fas fa-bars text-primary-600 text-xl"></i>
+  </button>
+</div>
+
+<!-- SIDEBAR (Diperbaiki sesuai dengan kodingan kedua) -->
+<div id="sidebar" class="fixed left-0 top-0 h-screen w-64 bg-white shadow-2xl z-40 transform -translate-x-full lg:translate-x-0 transition-transform duration-300 sidebar-container">
+  <!-- Logo -->
+  <div class="p-6 border-b border-gray-200">
+    <div class="flex items-center gap-3">
+      <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-primary-500 to-secondary-600 flex items-center justify-center">
+        <i class="fas fa-chalkboard-teacher text-white text-xl"></i>
+      </div>
+      <div>
+        <h1 class="font-bold text-gray-900 text-lg">Smart Saga</h1>
+        <p class="text-xs text-primary-600 font-medium">Dashboard Guru</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Navigation Menu -->
+  <div class="sidebar-content p-4">
+    <div class="mb-6">
+      <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3 px-3">NAVIGASI UTAMA</p>
+      <div class="space-y-2">
+        <a href="dashboard.html" class="sidebar-link active flex items-center gap-3 p-3 rounded-xl">
+          <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-primary-500 to-secondary-600 flex items-center justify-center">
+            <i class="fas fa-tachometer-alt text-white"></i>
+          </div>
+          <span class="font-medium">Dashboard</span>
+        </a>
+
+        <a href="absen.html" class="sidebar-link flex items-center gap-3 p-3 rounded-xl">
+          <div class="w-10 h-10 rounded-lg bg-primary-100 flex items-center justify-center">
+            <i class="fas fa-clipboard-check text-primary-600"></i>
+          </div>
+          <span class="font-medium">Absensi Kelas</span>
+          <span class="ml-auto bg-red-500 text-white text-xs px-2 py-1 rounded-full">0</span>
+        </a>
+
+        <a href="rekap.html" class="sidebar-link flex items-center gap-3 p-3 rounded-xl">
+          <div class="w-10 h-10 rounded-lg bg-green-100 flex items-center justify-center">
+            <i class="fas fa-chart-line text-green-600"></i>
+          </div>
+          <span class="font-medium">Rekap Siswa</span>
+        </a>
+
+        <a href="izin.html" class="sidebar-link flex items-center gap-3 p-3 rounded-xl">
+          <div class="w-10 h-10 rounded-lg bg-yellow-100 flex items-center justify-center">
+            <i class="fas fa-file-signature text-yellow-600"></i>
+          </div>
+          <span class="font-medium">Kelola Izin</span>
+          <span class="ml-auto bg-yellow-500 text-white text-xs px-2 py-1 rounded-full">0</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="mt-8 p-4 bg-gradient-to-r from-primary-50 to-secondary-50 rounded-2xl border border-primary-100">
+      <p class="text-sm font-semibold text-gray-800 mb-3">Statistik Hari Ini</p>
+      <div class="space-y-3">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <div class="w-3 h-3 rounded-full bg-green-500"></div>
+            <span class="text-sm text-gray-700">Hadir</span>
+          </div>
+          <span class="font-bold text-gray-900" id="sidebar-hadir">0</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <div class="w-3 h-3 rounded-full bg-yellow-500"></div>
+            <span class="text-sm text-gray-700">Izin</span>
+          </div>
+          <span class="font-bold text-gray-900" id="sidebar-izin">0</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <div class="w-3 h-3 rounded-full bg-red-500"></div>
+            <span class="text-sm text-gray-700">Alpha</span>
+          </div>
+          <span class="font-bold text-gray-900" id="sidebar-alpha">0</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Logout Button -->
+  <div class="p-6 border-t border-gray-200 mt-auto">
+    <a href="login.html" class="flex items-center gap-3 p-3 rounded-xl bg-red-50 hover:bg-red-100 transition-colors group">
+      <div class="w-10 h-10 rounded-lg bg-red-100 group-hover:bg-red-200 flex items-center justify-center transition-colors">
+        <i class="fas fa-sign-out-alt text-red-600"></i>
+      </div>
+      <span class="font-medium text-red-700">Keluar</span>
+      <div class="ml-auto">
+        <i class="fas fa-chevron-right text-red-400"></i>
+      </div>
+    </a>
+  </div>
+</div>
+
+<!-- SIDEBAR OVERLAY -->
+<div id="sidebarOverlay" class="sidebar-overlay" onclick="toggleSidebar()"></div>
+
+<!-- MAIN CONTENT -->
+<div class="lg:ml-64 min-h-screen transition-all duration-300">
+  <!-- HEADER -->
+  <header class="glass-card rounded-2xl shadow-card mx-4 lg:mx-8 mt-6 animate-fade-in">
+    <div class="px-6 lg:px-8 py-5 flex flex-col sm:flex-row justify-between items-center gap-4">
+      <div class="flex items-center gap-4">
+        <div class="lg:hidden w-12 h-12 rounded-xl bg-gradient-to-br from-primary-500 to-secondary-600 flex items-center justify-center">
+          <i class="fas fa-chalkboard-teacher text-white text-xl"></i>
+        </div>
+        <div>
+          <h1 class="text-xl lg:text-2xl font-bold text-gray-900">Dashboard Guru Smart Saga</h1>
+          <p class="text-sm text-gray-600 mt-1">Monitor kehadiran dan kelola izin siswa</p>
+        </div>
+      </div>
+      
+      <div class="flex flex-col items-end">
+        <div id="current-date" class="bg-gradient-to-r from-primary-100 to-secondary-100 px-5 py-3 rounded-xl font-semibold text-primary-700 flex items-center gap-3">
+          <i class="far fa-calendar-alt"></i>
+          <span>Loading...</span>
+        </div>
+        <div class="text-xs text-gray-500 mt-2">
+          <i class="far fa-clock mr-1"></i>
+          <span id="current-time">00:00:00</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="max-w-7xl mx-auto px-4 lg:px-8 py-8 space-y-8">
+    <!-- STATISTICS CARDS -->
+    <section class="animate-slide-up">
+      <h2 class="text-lg font-bold text-gray-900 mb-6 flex items-center gap-2">
+        <i class="fas fa-chart-bar text-primary-600"></i>
+        Statistik Kehadiran Hari Ini
+      </h2>
+      
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <!-- Hadir Card -->
+        <div class="glass-card rounded-2xl shadow-card p-6 border-t-4 border-success hover-lift">
+          <div class="flex items-center justify-between mb-4">
+            <div class="stat-icon bg-green-100 text-green-600">
+              <i class="fas fa-user-check"></i>
+            </div>
+            <div class="text-right">
+              <span class="badge bg-green-100 text-green-700">Hadir</span>
+            </div>
+          </div>
+          <p class="text-sm text-gray-600 mb-1">Jumlah Siswa Hadir</p>
+          <div class="flex items-end justify-between">
+            <p class="text-3xl lg:text-4xl font-bold text-gray-900" id="stat-hadir">0</p>
+            <div class="text-green-600 text-sm font-semibold">
+              <i class="fas fa-percentage mr-1"></i>
+              <span id="percentage-hadir">0%</span>
+            </div>
+          </div>
+          <div class="mt-4 pt-4 border-t border-gray-100">
+            <p class="text-xs text-gray-500">Data akan dimuat dari sistem</p>
+          </div>
+        </div>
+
+        <!-- Izin Card -->
+        <div class="glass-card rounded-2xl shadow-card p-6 border-t-4 border-warning hover-lift">
+          <div class="flex items-center justify-between mb-4">
+            <div class="stat-icon bg-yellow-100 text-yellow-600">
+              <i class="fas fa-file-signature"></i>
+            </div>
+            <div class="text-right">
+              <span class="badge bg-yellow-100 text-yellow-700">Izin</span>
+            </div>
+          </div>
+          <p class="text-sm text-gray-600 mb-1">Pengajuan Izin</p>
+          <div class="flex items-end justify-between">
+            <p class="text-3xl lg:text-4xl font-bold text-gray-900" id="stat-izin">0</p>
+            <div class="text-yellow-600 text-sm font-semibold">
+              <i class="fas fa-clock mr-1"></i>
+              <span id="waiting-izin">0 menunggu</span>
+            </div>
+          </div>
+          <div class="mt-4 pt-4 border-t border-gray-100">
+            <p class="text-xs text-gray-500">Belum diproses: <span class="text-warning font-semibold" id="pending-izin">0</span></p>
+          </div>
+        </div>
+
+        <!-- Terlambat Card -->
+        <div class="glass-card rounded-2xl shadow-card p-6 border-t-4 border-info hover-lift">
+          <div class="flex items-center justify-between mb-4">
+            <div class="stat-icon bg-blue-100 text-blue-600">
+              <i class="fas fa-clock"></i>
+            </div>
+            <div class="text-right">
+              <span class="badge bg-blue-100 text-blue-700">Terlambat</span>
+            </div>
+          </div>
+          <p class="text-sm text-gray-600 mb-1">Siswa Terlambat</p>
+          <div class="flex items-end justify-between">
+            <p class="text-3xl lg:text-4xl font-bold text-gray-900" id="stat-terlambat">0</p>
+            <div class="text-blue-600 text-sm font-semibold">
+              <i class="fas fa-chart-bar mr-1"></i>
+              <span id="late-rate">0%</span>
+            </div>
+          </div>
+          <div class="mt-4 pt-4 border-t border-gray-100">
+            <p class="text-xs text-gray-500">Data akan dimuat dari sistem</p>
+          </div>
+        </div>
+
+        <!-- Alpha Card -->
+        <div class="glass-card rounded-2xl shadow-card p-6 border-t-4 border-danger hover-lift">
+          <div class="flex items-center justify-between mb-4">
+            <div class="stat-icon bg-red-100 text-red-600">
+              <i class="fas fa-user-times"></i>
+            </div>
+            <div class="text-right">
+              <span class="badge bg-red-100 text-red-700">Alpha</span>
+            </div>
+          </div>
+          <p class="text-sm text-gray-600 mb-1">Tidak Hadir Tanpa Keterangan</p>
+          <div class="flex items-end justify-between">
+            <p class="text-3xl lg:text-4xl font-bold text-gray-900" id="stat-alpha">0</p>
+            <div class="text-red-600 text-sm font-semibold">
+              <i class="fas fa-chart-line mr-1"></i>
+              <span id="alpha-trend">0%</span>
+            </div>
+          </div>
+          <div class="mt-4 pt-4 border-t border-gray-100">
+            <p class="text-xs text-gray-500">Data akan dimuat dari sistem</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FILTER & PERMISSIONS TABLE -->
+    <div class="grid lg:grid-cols-3 gap-8 animate-slide-up">
+      <!-- FILTER SECTION -->
+      <section class="lg:col-span-1">
+        <div class="glass-card rounded-2xl shadow-card p-6 h-full">
+          <h3 class="font-bold text-gray-900 mb-6 flex items-center gap-2">
+            <i class="fas fa-filter text-primary-600"></i>
+            Filter Data
+          </h3>
+          
+          <!-- Kelas Filter -->
+          <div class="mb-6">
+            <label class="block text-sm font-medium text-gray-700 mb-2">Filter Kelas</label>
+            <select id="filter-kelas" class="w-full p-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all">
+              <option value="">-- Semua Kelas --</option>
+              <optgroup label="Rekayasa Perangkat Lunak">
+                <option>10 RPL 1</option><option>10 RPL 2</option><option>10 RPL 3</option>
+                <option>11 RPL 1</option><option>11 RPL 2</option><option>11 RPL 3</option>
+              </optgroup>
+              <optgroup label="Perhotelan">
+                <option>10 PH 1</option><option>10 PH 2</option><option>10 PH 3</option>
+                <option>11 PH 1</option><option>11 PH 2</option><option>11 PH 3</option>
+              </optgroup>
+              <optgroup label="Teknik Otomotif">
+                <option>10 TO 1</option><option>10 TO 2</option><option>10 TO 3</option>
+                <option>11 TO 1</option><option>11 TO 2</option><option>11 TO 3</option>
+              </optgroup>
+              <optgroup label="Manajemen Perkantoran">
+                <option>10 MP 1</option><option>10 MP 2</option><option>10 MP 3</option>
+                <option>11 MP 1</option><option>11 MP 2</option><option>11 MP 3</option>
+              </optgroup>
+            </select>
+          </div>
+
+          <!-- Tanggal Filter -->
+          <div class="mb-6">
+            <label class="block text-sm font-medium text-gray-700 mb-2">Filter Tanggal</label>
+            <input type="date" id="filter-tanggal" class="w-full p-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent">
+          </div>
+
+          <!-- Status Filter -->
+          <div class="mb-6">
+            <label class="block text-sm font-medium text-gray-700 mb-2">Status Izin</label>
+            <div class="space-y-2">
+              <label class="flex items-center">
+                <input type="checkbox" id="filter-menunggu" checked class="rounded text-primary-600">
+                <span class="ml-2 text-sm">Menunggu</span>
+                <span id="count-menunggu" class="ml-auto bg-yellow-100 text-yellow-800 text-xs px-2 py-1 rounded-full">0</span>
+              </label>
+              <label class="flex items-center">
+                <input type="checkbox" id="filter-diterima" class="rounded text-primary-600">
+                <span class="ml-2 text-sm">Diterima</span>
+                <span id="count-diterima" class="ml-auto bg-green-100 text-green-800 text-xs px-2 py-1 rounded-full">0</span>
+              </label>
+              <label class="flex items-center">
+                <input type="checkbox" id="filter-ditolak" class="rounded text-primary-600">
+                <span class="ml-2 text-sm">Ditolak</span>
+                <span id="count-ditolak" class="ml-auto bg-red-100 text-red-800 text-xs px-2 py-1 rounded-full">0</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Quick Actions -->
+          <div class="mt-8 pt-6 border-t border-gray-200">
+            <h4 class="text-sm font-semibold text-gray-700 mb-3">Aksi Cepat</h4>
+            <a href="absen.html" class="block w-full bg-gradient-to-r from-primary-500 to-secondary-600 hover:from-primary-600 hover:to-secondary-700 text-white font-medium py-3 rounded-xl transition-all flex items-center justify-center gap-2 mb-3">
+              <i class="fas fa-clipboard-check"></i>
+              Input Absensi
+            </a>
+            <button id="export-report" class="w-full bg-white border border-primary-500 text-primary-600 hover:bg-primary-50 font-medium py-3 rounded-xl transition-all flex items-center justify-center gap-2">
+              <i class="fas fa-file-export"></i>
+              Ekspor Laporan
+            </button>
+            <p class="text-xs text-gray-500 text-center mt-3">Unduh data kehadiran dalam format Excel</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- PERMISSIONS TABLE -->
+      <section class="lg:col-span-2">
+        <div class="glass-card rounded-2xl shadow-card overflow-hidden h-full">
+          <div class="px-6 py-5 border-b border-gray-200 flex justify-between items-center">
+            <h3 class="font-bold text-gray-900 flex items-center gap-2">
+              <i class="fas fa-clipboard-list text-primary-600"></i>
+              Daftar Pengajuan Izin
+            </h3>
+            <div class="text-sm text-gray-600">
+              Total: <span id="total-izin" class="font-bold">0</span> pengajuan
+            </div>
+          </div>
+
+          <div class="overflow-x-auto scrollbar-thin max-h-[500px]">
+            <table class="w-full">
+              <thead class="bg-gray-50 sticky top-0">
+                <tr>
+                  <th class="py-4 px-6 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                    <div class="flex items-center gap-2">
+                      <i class="fas fa-user"></i>
+                      Nama Siswa
+                    </div>
+                  </th>
+                  <th class="py-4 px-6 text-center text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                    <div class="flex items-center justify-center gap-2">
+                      <i class="fas fa-school"></i>
+                      Kelas
+                    </div>
+                  </th>
+                  <th class="py-4 px-6 text-center text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                    <div class="flex items-center justify-center gap-2">
+                      <i class="fas fa-calendar"></i>
+                      Tanggal
+                    </div>
+                  </th>
+                  <th class="py-4 px-6 text-center text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                    <div class="flex items-center justify-center gap-2">
+                      <i class="fas fa-flag"></i>
+                      Status
+                    </div>
+                  </th>
+                  <th class="py-4 px-6 text-center text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                    <div class="flex items-center justify-center gap-2">
+                      <i class="fas fa-cogs"></i>
+                      Aksi
+                    </div>
+                  </th>
+                </tr>
+              </thead>
+              <tbody id="izin-table" class="divide-y divide-gray-100">
+                <!-- Data akan diisi oleh JavaScript -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Empty State -->
+          <div id="empty-state" class="py-12 px-6 text-center">
+            <div class="flex flex-col items-center justify-center gap-3">
+              <div class="w-16 h-16 rounded-full bg-gray-100 flex items-center justify-center">
+                <i class="far fa-clipboard text-gray-400 text-2xl"></i>
+              </div>
+              <p class="text-gray-600 font-medium">Belum ada pengajuan izin</p>
+              <p class="text-sm text-gray-500">Semua pengajuan telah diproses atau belum ada yang mengajukan</p>
+            </div>
+          </div>
+
+          <!-- Table Footer -->
+          <div class="px-6 py-4 border-t border-gray-200 bg-gray-50 flex justify-between items-center hidden" id="table-footer">
+            <div class="text-sm text-gray-600">
+              Menampilkan <span id="showing-count" class="font-bold">0</span> dari <span id="total-count" class="font-bold">0</span> pengajuan
+            </div>
+            <div class="flex items-center gap-2">
+              <button class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50" id="prev-page">
+                <i class="fas fa-chevron-left"></i>
+              </button>
+              <span class="px-3 py-1 bg-primary-500 text-white rounded-lg" id="current-page">1</span>
+              <button class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50" id="next-page">
+                <i class="fas fa-chevron-right"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="glass-card rounded-2xl shadow-card mx-4 lg:mx-8 mb-6 p-6 mt-8">
+    <div class="flex flex-col md:flex-row justify-between items-center gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-primary-500 to-secondary-600 flex items-center justify-center">
+          <i class="fas fa-graduation-cap text-white"></i>
+        </div>
+        <div>
+          <p class="font-bold text-gray-900">Smart Saga Attendance System</p>
+          <p class="text-sm text-gray-600">Sistem manajemen kehadiran digital</p>
+        </div>
+      </div>
+      
+      <div class="text-center md:text-right">
+        <p class="text-sm text-gray-600">
+          © 2026 <span class="font-bold text-primary-600">Smart Saga</span>
+        </p>
+        <p class="text-xs text-gray-500 mt-1">Versi 2.0 • Dashboard Guru</p>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<!-- ================= SCRIPT ================= -->
+<script>
+// Mobile Sidebar Toggle (diperbaiki sesuai dengan kodingan kedua)
+function toggleSidebar() {
+  const sidebar = document.getElementById('sidebar');
+  const overlay = document.getElementById('sidebarOverlay');
+  
+  if (sidebar.classList.contains('-translate-x-full')) {
+    sidebar.classList.remove('-translate-x-full');
+    overlay.classList.add('show');
+    document.body.style.overflow = 'hidden';
+  } else {
+    sidebar.classList.add('-translate-x-full');
+    overlay.classList.remove('show');
+    document.body.style.overflow = 'auto';
+  }
+}
+
+// Mobile menu button
+document.getElementById('mobile-menu-button').addEventListener('click', toggleSidebar);
+
+// Update Date and Time
+function updateDateTime() {
+  const now = new Date();
+  
+  // Format date
+  const options = { 
+    weekday: 'long', 
+    year: 'numeric', 
+    month: 'long', 
+    day: 'numeric' 
+  };
+  document.getElementById("current-date").innerHTML = `
+    <i class="far fa-calendar-alt"></i>
+    <span>${now.toLocaleDateString("id-ID", options)}</span>
+  `;
+  
+  // Format time
+  const timeString = now.toLocaleTimeString("id-ID", {
+    hour12: false,
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit'
+  });
+  document.getElementById("current-time").textContent = timeString;
+  
+  // Set default date for filter
+  if (!document.getElementById('filter-tanggal').value) {
+    document.getElementById('filter-tanggal').value = now.toISOString().split('T')[0];
+  }
+}
+
+// Initialize date/time
+updateDateTime();
+setInterval(updateDateTime, 1000);
+
+// Initialize statistics with zero values
+function initializeStatistics() {
+  // Set all statistics to zero
+  const statElements = ['stat-hadir', 'stat-izin', 'stat-terlambat', 'stat-alpha'];
+  statElements.forEach(id => {
+    document.getElementById(id).textContent = '0';
+  });
+  
+  // Set sidebar statistics
+  const sidebarElements = ['sidebar-hadir', 'sidebar-izin', 'sidebar-alpha'];
+  sidebarElements.forEach(id => {
+    document.getElementById(id).textContent = '0';
+  });
+  
+  // Set percentages and trends
+  document.getElementById('percentage-hadir').textContent = '0%';
+  document.getElementById('waiting-izin').textContent = '0 menunggu';
+  document.getElementById('pending-izin').textContent = '0';
+  document.getElementById('late-rate').textContent = '0%';
+  document.getElementById('alpha-trend').textContent = '0%';
+}
+
+// Load Izin Data (Empty)
+function loadIzin() {
+  const tbody = document.getElementById("izin-table");
+  const emptyState = document.getElementById("empty-state");
+  const tableFooter = document.getElementById("table-footer");
+  
+  // Clear table
+  tbody.innerHTML = '';
+  
+  // Show empty state
+  emptyState.classList.remove('hidden');
+  tableFooter.classList.add('hidden');
+  
+  // Update counts
+  document.getElementById("total-izin").textContent = '0';
+  document.getElementById("showing-count").textContent = '0';
+  document.getElementById("total-count").textContent = '0';
+  
+  // Update status counts in filter
+  document.getElementById("count-menunggu").textContent = '0';
+  document.getElementById("count-diterima").textContent = '0';
+  document.getElementById("count-ditolak").textContent = '0';
+}
+
+// Update Izin Status (placeholder)
+function updateIzin(id, status) {
+  // This function will be implemented when backend is connected
+  showNotification(`Fitur ini akan tersedia setelah terhubung dengan sistem`, 'info');
+}
+
+// Show notification
+function showNotification(message, type = 'info') {
+  const notification = document.createElement('div');
+  notification.className = `fixed top-6 right-6 z-50 px-6 py-4 rounded-xl shadow-lg transform transition-all duration-300 translate-y-0 opacity-100 ${
+    type === 'success' ? 'bg-green-500 text-white' : 
+    type === 'error' ? 'bg-red-500 text-white' : 
+    'bg-primary-500 text-white'
+  }`;
+  
+  notification.innerHTML = `
+    <div class="flex items-center gap-3">
+      <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle'}"></i>
+      <span>${message}</span>
+    </div>
+  `;
+  
+  document.body.appendChild(notification);
+  
+  // Remove notification after 3 seconds
+  setTimeout(() => {
+    notification.style.transform = 'translateY(-20px)';
+    notification.style.opacity = '0';
+    setTimeout(() => {
+      document.body.removeChild(notification);
+    }, 300);
+  }, 3000);
+}
+
+// Export Report function
+function exportReport() {
+  showNotification('Fitur ekspor laporan akan tersedia setelah terhubung dengan sistem', 'info');
+}
+
+// Close sidebar when clicking on overlay
+document.getElementById('sidebarOverlay').addEventListener('click', toggleSidebar);
+
+// Close sidebar when clicking on a link in mobile view
+document.querySelectorAll('.sidebar-link').forEach(link => {
+  link.addEventListener('click', function() {
+    if (window.innerWidth < 1024) {
+      toggleSidebar();
+    }
+  });
+});
+
+// Initialize on load
+document.addEventListener("DOMContentLoaded", function() {
+  // Initialize statistics
+  initializeStatistics();
+  
+  // Load empty izin data
+  loadIzin();
+  
+  // Add event listeners to filters
+  const filterElements = ['filter-kelas', 'filter-tanggal', 'filter-menunggu', 'filter-diterima', 'filter-ditolak'];
+  filterElements.forEach(id => {
+    document.getElementById(id).addEventListener('change', loadIzin);
+  });
+  
+  // Add event listener to export button
+  document.getElementById('export-report').addEventListener('click', exportReport);
+  
+  // Highlight current page in sidebar
+  const currentPath = window.location.pathname;
+  const sidebarLinks = document.querySelectorAll('.sidebar-link');
+  sidebarLinks.forEach(link => {
+    if (link.getAttribute('href') === 'dashboard.html') {
+      link.classList.add('active');
+    } else {
+      link.classList.remove('active');
+    }
+  });
+});
+</script>
+
+</body>
+</html>

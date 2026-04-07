@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Saga | Dashboard Absensi</title>
+
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background-color: #f5f7fb;
+      color: #333;
+    }
+
+    .navbar {
+      background: linear-gradient(135deg, #2575fc, #6a11cb);
+      color: white;
+      padding: 15px 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    .time-display {
+      background: rgba(255,255,255,0.15);
+      padding: 8px 20px;
+      border-radius: 30px;
+      font-size: 1.3rem;
+      font-weight: 600;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 30px auto;
+      padding: 0 20px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 25px;
+      margin-bottom: 30px;
+    }
+
+    .stat-card {
+      background: white;
+      border-radius: 16px;
+      padding: 25px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+      border-left: 5px solid #2575fc;
+    }
+
+    .stat-card.hadir { border-left-color: #00c853; }
+    .stat-card.izin { border-left-color: #ffab00; }
+    .stat-card.alpha { border-left-color: #ff5252; }
+
+    .stat-title { color: #666; margin-bottom: 10px; }
+    .stat-value { font-size: 2.5rem; font-weight: 700; }
+
+    .main-content {
+      display: grid;
+      grid-template-columns: 3fr 1.5fr;
+      gap: 25px;
+    }
+
+    .card {
+      background: white;
+      border-radius: 16px;
+      padding: 25px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+      margin-bottom: 25px;
+    }
+
+    .jurusan-section { margin-top: 30px; }
+
+    .jurusan-title {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: #000;
+      margin-bottom: 15px;
+      padding-left: 10px;
+      border-left: 5px solid #2575fc;
+    }
+
+    .kelas-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 20px;
+    }
+
+    .kelas-card {
+      background: linear-gradient(135deg, #ffffff, #f3f6ff);
+      border-radius: 18px;
+      padding: 25px 20px;
+      text-align: center;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+      cursor: pointer;
+      transition: all 0.3s ease;
+      border: 2px solid transparent;
+    }
+
+    .kelas-card:hover {
+      transform: translateY(-6px);
+      border-color: #000;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.25);
+    }
+
+    .kelas-title {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: #000;
+      margin-bottom: 6px;
+    }
+
+    .kelas-sub {
+      font-size: 0.95rem;
+      color: #444;
+      font-weight: 600;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 12px;
+      margin-top: 10px;
+      border-radius: 10px;
+      border: 1px solid #ddd;
+    }
+
+    button {
+      margin-top: 15px;
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #2575fc, #6a11cb);
+      color: white;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .success {
+      margin-top: 15px;
+      color: #00c853;
+      font-weight: 600;
+      display: none;
+      text-align: center;
+    }
+
+    .latest-tap {
+      background: linear-gradient(135deg, #2575fc, #6a11cb);
+      color: white;
+      border-radius: 16px;
+      padding: 25px;
+      margin-bottom: 25px;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="navbar">
+  <h1>📊 Dashboard Absensi Smart Saga</h1>
+  <div class="time-display" id="realtime-clock">00:00:00</div>
+</div>
+
+<div class="container">
+
+  <div class="stats-grid">
+    <div class="stat-card hadir"><div class="stat-title">Persentase Kehadiran</div><div class="stat-value">0%</div></div>
+    <div class="stat-card hadir"><div class="stat-title">Hadir Hari Ini</div><div class="stat-value">0%</div></div>
+    <div class="stat-card izin"><div class="stat-title">Izin Hari Ini</div><div class="stat-value">0%</div></div>
+    <div class="stat-card alpha"><div class="stat-title">Alpha Hari Ini</div><div class="stat-value">0%</div></div>
+  </div>
+
+  <div class="main-content">
+
+    <div class="card">
+      <h2>📚 Daftar Absensi Per Kelas</h2>
+
+      <!-- RPL -->
+      <div class="jurusan-section">
+        <div class="jurusan-title">Rekayasa Perangkat Lunak (RPL)</div>
+        <div class="kelas-grid">
+          <div class="kelas-card"><div class="kelas-title">10 RPL 1</div><div class="kelas-sub">0/30 siswa</div></div>
+          <div class="kelas-card"><div class="kelas-title">10 RPL 2</div><div class="kelas-sub">0/32 siswa</div></div>
+          <div class="kelas-card"><div class="kelas-title">10 RPL 3</div><div class="kelas-sub">0/31 siswa</div></div>
+          <div class="kelas-card"><div class="kelas-title">11 RPL 1</div><div class="kelas-sub">0/30 siswa</div></div>
+          <div class="kelas-card"><div class="kelas-title">11 RPL 2</div><div class="kelas-sub">0/32 siswa</div></div>
+          <div class="kelas-card"><div class="kelas-title">11 RPL 3</div><div class="kelas-sub">0/31 siswa</div></div>
+        </div>
+      </div>
+
+      <!-- PH -->
+      <div class="jurusan-section">
+        <div class="jurusan-title">Perhotelan (PH)</div>
+        <div class="kelas-grid">
+          <div class="kelas-card"><div class="kelas-title">10 PH 1</div><div class="kelas-sub">0/28 siswa</div></div>
+          <div class="kelas-card"><div class="kelas-title">10 PH 2</div><div class="kelas-sub">0/29 siswa</div></div>
+          <div class="kelas-card"><div class="kelas-title">10 PH 3</div><div class="kelas-sub">0/30 siswa</div></div>
+          <div class="kelas-card"><div class="kelas-title">11 PH 1</div><div class="kelas-sub">0/28 siswa</div></div>
+          <div class="kelas-card"><div class="kelas-title">11 PH 2</div><div class="kelas-sub">0/29 siswa</div></div>
+          <div class="kelas-card"><div class="kelas-title">11 PH 3</div><div class="kelas-sub">0/30 siswa</div></div>
+        </div>
+      </div>
+
+      <!-- TO -->
+      <div class="jurusan-section">
+        <div class="jurusan-title">Teknik Otomotif (TO)</div>
+        <div class="kelas-grid">
+          <div class="kelas-card"><div class="kelas-title">10 TO 1</div><div class="kelas-sub">0/33 siswa</div></div>
+          <div class="kelas-card"><div class="kelas-title">10 TO 2</div><div class="kelas-sub">0/32 siswa</div></div>
+          <div class="kelas-card"><div class="kelas-title">10 TO 3</div><div class="kelas-sub">0/31 siswa</div></div>
+          <div class="kelas-card"><div class="kelas-title">11 TO 1</div><div class="kelas-sub">0/33 siswa</div></div>
+          <div class="kelas-card"><div class="kelas-title">11 TO 2</div><div class="kelas-sub">0/32 siswa</div></div>
+          <div class="kelas-card"><div class="kelas-title">11 TO 3</div><div class="kelas-sub">0/31 siswa</div></div>
+        </div>
+      </div>
+
+      <!-- MP -->
+      <div class="jurusan-section">
+        <div class="jurusan-title">Manajemen Perkantoran (MP)</div>
+        <div class="kelas-grid">
+          <div class="kelas-card"><div class="kelas-title">10 MP 1</div><div class="kelas-sub">0/30 siswa</div></div>
+          <div class="kelas-card"><div class="kelas-title">10 MP 2</div><div class="kelas-sub">0/29 siswa</div></div>
+          <div class="kelas-card"><div class="kelas-title">10 MP 3</div><div class="kelas-sub">0/28 siswa</div></div>
+          <div class="kelas-card"><div class="kelas-title">11 MP 1</div><div class="kelas-sub">0/30 siswa</div></div>
+          <div class="kelas-card"><div class="kelas-title">11 MP 2</div><div class="kelas-sub">0/29 siswa</div></div>
+          <div class="kelas-card"><div class="kelas-title">11 MP 3</div><div class="kelas-sub">0/28 siswa</div></div>
+        </div>
+      </div>
+
+    </div>
+
+    <div>
+      <div class="latest-tap"><h2>🔔 Tap Terbaru</h2><p>Menunggu data...</p></div>
+     
+  <div class="card">
+    <h2>📄 Pengajuan Izin Siswa</h2>
+
+    <input type="text" placeholder="Nama siswa">
+
+    <select>
+      <!-- 10 RPL -->
+      <option>10 RPL 1</option>
+      <option>10 RPL 2</option>
+      <option>10 RPL 3</option>
+
+      <!-- 11 RPL -->
+      <option>11 RPL 1</option>
+      <option>11 RPL 2</option>
+      <option>11 RPL 3</option>
+
+      <!-- 10 PH -->
+      <option>10 PH 1</option>
+      <option>10 PH 2</option>
+      <option>10 PH 3</option>
+
+      <!-- 11 PH -->
+      <option>11 PH 1</option>
+      <option>11 PH 2</option>
+      <option>11 PH 3</option>
+
+      <!-- 10 TO -->
+      <option>10 TO 1</option>
+      <option>10 TO 2</option>
+      <option>10 TO 3</option>
+
+      <!-- 11 TO -->
+      <option>11 TO 1</option>
+      <option>11 TO 2</option>
+      <option>11 TO 3</option>
+
+      <!-- 10 MP -->
+      <option>10 MP 1</option>
+      <option>10 MP 2</option>
+      <option>10 MP 3</option>
+
+      <!-- 11 MP -->
+      <option>11 MP 1</option>
+      <option>11 MP 2</option>
+      <option>11 MP 3</option>
+    </select>
+
+    <textarea rows="3" placeholder="Alasan izin"></textarea>
+
+    <input type="file">
+
+    <button onclick="kirimIzin()">Kirim Pengajuan</button>
+
+    <div class="success" id="success">✅ Pengajuan berhasil dikirim</div>
+  </div>
+</div>
+
+  </div>
+</div>
+
+<script>
+  setInterval(() => {
+    document.getElementById("realtime-clock").innerText =
+      new Date().toLocaleTimeString("id-ID");
+  }, 1000);
+
+  function kirimIzin() {
+    document.getElementById("success").style.display = "block";
+  }
+</script>
+
+</body>
+</html>

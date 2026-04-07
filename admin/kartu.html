@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>Smart Saga | Manajemen Kartu Siswa (RFID)</title>
+  
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- SheetJS (XLSX) untuk import Excel -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+  
+  <!-- Optional: custom font -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz@14..32&display=swap" rel="stylesheet">
+  
+  <style>
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: .5; }
+    }
+    .animate-pulse-slow {
+      animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.5);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal.show {
+      display: flex;
+    }
+    .modal-content {
+      background: white;
+      border-radius: 20px;
+      padding: 24px;
+      max-width: 500px;
+      width: 90%;
+      max-height: 85vh;
+      overflow-y: auto;
+    }
+    .card-uid-badge {
+      background: #f1f5f9;
+      font-family: monospace;
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 8px;
+      letter-spacing: 0.5px;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-700 antialiased">
+
+<!-- WRAPPER: flex for sidebar + content -->
+<div class="flex min-h-screen">
+  
+  <!-- ===== SIDEBAR (SAMA DENGAN DASHBOARD ADMIN) ===== -->
+  <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out z-50 w-72 bg-gradient-to-b from-slate-900 to-slate-800 text-white flex flex-col shadow-2xl lg:shadow-none">
+    
+    <!-- Sidebar Header -->
+    <div class="px-6 py-8 border-b border-white/10">
+      <h2 class="text-xl font-bold flex items-center gap-3">
+        <i class="fas fa-shield-alt text-cyan-400 bg-white/10 p-2 rounded-lg"></i>
+        Admin Panel
+      </h2>
+    </div>
+    
+    <!-- Navigation Links -->
+    <nav class="flex-1 px-4 py-6 space-y-1">
+      <a href="admin.html" class="flex items-center gap-4 px-4 py-3 rounded-xl text-white/80 hover:bg-white/10 hover:text-white transition-all duration-200">
+        <i class="fas fa-tachometer-alt w-5"></i>
+        <span class="font-medium">Dashboard</span>
+      </a>
+      <a href="kartu.html" class="flex items-center gap-4 px-4 py-3 rounded-xl bg-gradient-to-r from-blue-600 to-violet-600 text-white shadow-lg shadow-blue-600/20">
+        <i class="fas fa-id-card w-5"></i>
+        <span class="font-medium">Kartu Siswa</span>
+      </a>
+      <a href="rekap.html" class="flex items-center gap-4 px-4 py-3 rounded-xl text-white/80 hover:bg-white/10 hover:text-white transition-all duration-200">
+        <i class="fas fa-file-alt w-5"></i>
+        <span class="font-medium">Rekap Siswa</span>
+      </a>
+      <a href="kelas.html
+      " class="flex items-center gap-4 px-4 py-3 rounded-xl text-white/80 hover:bg-white/10 hover:text-white transition-all duration-200">
+        <i class="fas fa-file-medical w-5"></i>
+        <span class="font-medium">Kelas Siswa</span>
+      </a>
+      <a href="#" class="flex items-center gap-4 px-4 py-3 rounded-xl text-white/80 hover:bg-white/10 hover:text-white transition-all duration-200">
+        <i class="fas fa-chart-bar w-5"></i>
+        <span class="font-medium">Laporan</span>
+      </a>
+      <a href="#" class="flex items-center gap-4 px-4 py-3 rounded-xl text-white/80 hover:bg-white/10 hover:text-white transition-all duration-200">
+        <i class="fas fa-cog w-5"></i>
+        <span class="font-medium">Pengaturan</span>
+      </a>
+    </nav>
+    
+    <!-- Sidebar Footer -->
+    <div class="p-6 border-t border-white/10">
+      <div class="flex items-center gap-3 mb-4">
+        <div class="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-violet-500 flex items-center justify-center font-bold text-white" id="userInitial">
+          A
+        </div>
+        <div>
+          <h4 class="text-sm font-semibold" id="userName">Administrator</h4>
+          <p class="text-xs text-white/60" id="userRole">Super Admin</p>
+        </div>
+      </div>
+      <button onclick="logout()" class="w-full flex items-center justify-center gap-3 px-4 py-2.5 bg-rose-500/20 hover:bg-rose-500/30 text-rose-400 hover:text-rose-300 rounded-xl font-medium transition-colors duration-200">
+        <i class="fas fa-sign-out-alt"></i>
+        Logout
+      </button>
+    </div>
+  </aside>
+  
+  <!-- ===== MAIN CONTENT ===== -->
+  <main class="flex-1 lg:ml-0 ml-0 transition-all duration-300">
+    
+    <!-- Navbar -->
+    <header class="bg-white/70 backdrop-blur-sm border-b border-slate-200 sticky top-0 z-40 px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center shadow-sm">
+      <div class="flex items-center gap-4">
+        <button id="menuToggle" class="lg:hidden text-slate-600 hover:text-slate-900 text-2xl">
+          <i class="fas fa-bars"></i>
+        </button>
+        <h1 class="text-xl sm:text-2xl font-bold text-slate-800 flex items-center gap-3">
+          <i class="fas fa-id-card text-blue-600"></i>
+          Manajemen Kartu Siswa
+        </h1>
+      </div>
+      
+      <div class="flex items-center gap-4">
+        <button class="relative p-2 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-full transition">
+          <i class="fas fa-bell text-xl"></i>
+          <span class="absolute top-1 right-1 w-2 h-2 bg-rose-500 rounded-full ring-2 ring-white"></span>
+        </button>
+        <div class="flex items-center gap-2 bg-gradient-to-r from-blue-600 to-violet-600 text-white px-4 py-2 rounded-full shadow-lg shadow-blue-600/20">
+          <i class="far fa-clock"></i>
+          <span id="realtime-clock" class="font-mono font-semibold">00:00:00</span>
+        </div>
+      </div>
+    </header>
+    
+    <!-- Page Container -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      
+      <!-- Statistics Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        <div class="bg-white rounded-2xl p-6 shadow-sm border-l-4 border-blue-500 hover:shadow-md transition-shadow">
+          <div class="flex justify-between items-start">
+            <div>
+              <p class="text-sm text-slate-500 font-medium">Total Kartu Terdaftar</p>
+              <p class="text-3xl font-bold text-slate-800 mt-1" id="totalCards">0</p>
+            </div>
+            <div class="text-blue-500/20 text-4xl"><i class="fas fa-id-card"></i></div>
+          </div>
+        </div>
+        <div class="bg-white rounded-2xl p-6 shadow-sm border-l-4 border-emerald-500 hover:shadow-md transition-shadow">
+          <div class="flex justify-between items-start">
+            <div>
+              <p class="text-sm text-slate-500 font-medium">Total Siswa</p>
+              <p class="text-3xl font-bold text-slate-800 mt-1" id="totalSiswa">0</p>
+            </div>
+            <div class="text-emerald-500/20 text-4xl"><i class="fas fa-users"></i></div>
+          </div>
+        </div>
+        <div class="bg-white rounded-2xl p-6 shadow-sm border-l-4 border-amber-500 hover:shadow-md transition-shadow">
+          <div class="flex justify-between items-start">
+            <div>
+              <p class="text-sm text-slate-500 font-medium">Total Kelas</p>
+              <p class="text-3xl font-bold text-slate-800 mt-1" id="totalKelas">0</p>
+            </div>
+            <div class="text-amber-500/20 text-4xl"><i class="fas fa-building"></i></div>
+          </div>
+        </div>
+        <div class="bg-white rounded-2xl p-6 shadow-sm border-l-4 border-purple-500 hover:shadow-md transition-shadow">
+          <div class="flex justify-between items-start">
+            <div>
+              <p class="text-sm text-slate-500 font-medium">Kartu Aktif</p>
+              <p class="text-3xl font-bold text-slate-800 mt-1" id="totalAktif">0</p>
+            </div>
+            <div class="text-purple-500/20 text-4xl"><i class="fas fa-check-circle"></i></div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Action Buttons -->
+      <div class="flex flex-wrap gap-3 mb-6">
+        <button onclick="openTambahModal()" class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-xl flex items-center gap-2 shadow-md transition">
+          <i class="fas fa-plus"></i> Tambah Manual
+        </button>
+        <button onclick="document.getElementById('excelInput').click()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2.5 rounded-xl flex items-center gap-2 shadow-md transition">
+          <i class="fas fa-file-excel"></i> Import Excel
+        </button>
+        <button onclick="downloadTemplate()" class="bg-slate-600 hover:bg-slate-700 text-white px-5 py-2.5 rounded-xl flex items-center gap-2 shadow-md transition">
+          <i class="fas fa-download"></i> Download Template
+        </button>
+        <input type="file" id="excelInput" accept=".xlsx, .xls, .csv" class="hidden" onchange="importExcel(this)">
+      </div>
+      
+      <!-- Filter & Search -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm mb-6 flex flex-wrap gap-3 items-center justify-between">
+        <div class="flex gap-3 flex-wrap">
+          <div class="relative">
+            <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+            <input type="text" id="searchInput" placeholder="Cari nama / NIS / UID..." class="pl-10 pr-4 py-2 border border-slate-200 rounded-xl w-64 focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+          </div>
+          <select id="filterKelas" class="border border-slate-200 rounded-xl px-4 py-2 bg-white focus:ring-2 focus:ring-blue-500">
+            <option value="">Semua Kelas</option>
+          </select>
+          <button onclick="resetFilter()" class="border border-slate-200 px-4 py-2 rounded-xl hover:bg-slate-50 transition">Reset</button>
+        </div>
+      </div>
+      
+      <!-- Tabel Data Kartu -->
+      <div class="bg-white rounded-2xl shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full">
+            <thead class="bg-slate-100 border-b border-slate-200">
+              <tr>
+                <th class="px-6 py-4 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">No</th>
+                <th class="px-6 py-4 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Nama Siswa</th>
+                <th class="px-6 py-4 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">NIS</th>
+                <th class="px-6 py-4 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Kelas</th>
+                <th class="px-6 py-4 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Card UID</th>
+                <th class="px-6 py-4 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Status</th>
+                <th class="px-6 py-4 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="cardTableBody" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+        <div class="px-6 py-4 border-t border-slate-200 flex flex-wrap justify-between items-center gap-3 text-sm text-slate-500">
+          <div>Menampilkan <span id="startRow">0</span>-<span id="endRow">0</span> dari <span id="totalRows">0</span> data</div>
+          <div class="flex gap-2">
+            <button id="prevPage" class="px-3 py-1 border border-slate-200 rounded-lg hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed transition" disabled><i class="fas fa-chevron-left"></i></button>
+            <span id="currentPageDisplay" class="px-3 py-1 bg-blue-600 text-white rounded-lg">1</span>
+            <button id="nextPage" class="px-3 py-1 border border-slate-200 rounded-lg hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed transition" disabled><i class="fas fa-chevron-right"></i></button>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Footer -->
+      <footer class="mt-12 pt-6 border-t border-slate-200 text-center text-sm text-slate-400">
+        <p>© 2026 Smart Saga Attendance System • Versi 3.1 • Manajemen Kartu RFID</p>
+        <p class="text-xs mt-1">Terakhir diperbarui: <span id="last-updated">-</span></p>
+      </footer>
+    </div>
+  </main>
+</div>
+
+<!-- Overlay for mobile sidebar -->
+<div id="sidebarOverlay" class="fixed inset-0 bg-black/50 lg:hidden z-40 hidden"></div>
+
+<!-- ==================== MODAL TAMBAH MANUAL ==================== -->
+<div id="tambahModal" class="modal">
+  <div class="modal-content">
+    <div class="flex justify-between items-center mb-5">
+      <h3 class="text-xl font-bold text-slate-800">Tambah Kartu Siswa</h3>
+      <button onclick="closeTambahModal()" class="text-slate-400 hover:text-slate-600"><i class="fas fa-times text-xl"></i></button>
+    </div>
+    <form id="formTambah" onsubmit="addCardManual(event)">
+      <div class="space-y-4">
+        <div><label class="block text-sm font-medium text-slate-700 mb-1">Nama Lengkap <span class="text-red-500">*</span></label><input type="text" id="nama" required class="w-full p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500"></div>
+        <div><label class="block text-sm font-medium text-slate-700 mb-1">NIS <span class="text-red-500">*</span></label><input type="text" id="nis" required class="w-full p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500"></div>
+        <div><label class="block text-sm font-medium text-slate-700 mb-1">Kelas <span class="text-red-500">*</span></label><input type="text" id="kelas" required class="w-full p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500" placeholder="Contoh: 11 RPL 2"></div>
+        <div><label class="block text-sm font-medium text-slate-700 mb-1">Card UID / RFID <span class="text-red-500">*</span></label><input type="text" id="cardUid" required class="w-full p-3 border border-slate-200 rounded-xl font-mono focus:ring-2 focus:ring-blue-500" placeholder="Contoh: F0:1A:2B:3C:4D"></div>
+        <div class="bg-blue-50 p-3 rounded-xl text-xs text-blue-700"><i class="fas fa-info-circle"></i> Pastikan UID kartu unik dan belum terdaftar</div>
+      </div>
+      <div class="flex gap-3 mt-6"><button type="button" onclick="closeTambahModal()" class="flex-1 py-2.5 border border-slate-200 rounded-xl hover:bg-slate-50 transition">Batal</button><button type="submit" class="flex-1 py-2.5 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition">Simpan</button></div>
+    </form>
+  </div>
+</div>
+
+<!-- ==================== MODAL EDIT ==================== -->
+<div id="editModal" class="modal">
+  <div class="modal-content">
+    <div class="flex justify-between items-center mb-5"><h3 class="text-xl font-bold text-slate-800">Edit Kartu Siswa</h3><button onclick="closeEditModal()" class="text-slate-400 hover:text-slate-600"><i class="fas fa-times text-xl"></i></button></div>
+    <form id="formEdit" onsubmit="updateCard(event)">
+      <input type="hidden" id="editId">
+      <div class="space-y-4">
+        <div><label class="block text-sm font-medium text-slate-700 mb-1">Nama</label><input type="text" id="editNama" required class="w-full p-3 border border-slate-200 rounded-xl"></div>
+        <div><label class="block text-sm font-medium text-slate-700 mb-1">NIS</label><input type="text" id="editNis" required class="w-full p-3 border border-slate-200 rounded-xl"></div>
+        <div><label class="block text-sm font-medium text-slate-700 mb-1">Kelas</label><input type="text" id="editKelas" required class="w-full p-3 border border-slate-200 rounded-xl"></div>
+        <div><label class="block text-sm font-medium text-slate-700 mb-1">Card UID</label><input type="text" id="editCardUid" required class="w-full p-3 border border-slate-200 rounded-xl font-mono"></div>
+      </div>
+      <div class="flex gap-3 mt-6"><button type="button" onclick="closeEditModal()" class="flex-1 py-2.5 border border-slate-200 rounded-xl hover:bg-slate-50 transition">Batal</button><button type="submit" class="flex-1 py-2.5 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition">Update</button></div>
+    </form>
+  </div>
+</div>
+
+<script>
+let cardsData = [];
+let filteredData = [];
+let currentPage = 1;
+const rowsPerPage = 10;
+
+// ================= GET DATA =================
+async function loadData() {
+  try {
+    const res = await fetch('/api/rfid-mapping');
+    const data = await res.json();
+
+    cardsData = data.map(item => ({
+      id: item.id,
+      nama: item.nama,
+      nis: item.nis,
+      kelas: item.kelas,
+      cardUid: item.card_uid,
+      status: item.status || 'Aktif'
+    }));
+
+    updateStatsAndRender();
+  } catch (err) {
+    console.error(err);
+    alert("Gagal ambil data dari server");
+  }
+}
+
+// ================= TAMBAH =================
+async function addCardManual(e) {
+  e.preventDefault();
+
+  const nama = document.getElementById('nama').value;
+  const nis = document.getElementById('nis').value;
+  const kelas = document.getElementById('kelas').value;
+  const card_uid = document.getElementById('cardUid').value;
+
+  const res = await fetch('/api/rfid-mapping', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ nama, nis, kelas, card_uid })
+  });
+
+  const result = await res.json();
+  alert(result.message || result.error);
+
+  closeTambahModal();
+  loadData();
+}
+
+// ================= EDIT =================
+async function updateCard(e) {
+  e.preventDefault();
+
+  const id = document.getElementById('editId').value;
+
+  const res = await fetch(`/api/rfid-mapping/${id}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      nama: document.getElementById('editNama').value,
+      nis: document.getElementById('editNis').value,
+      kelas: document.getElementById('editKelas').value,
+      card_uid: document.getElementById('editCardUid').value
+    })
+  });
+
+  const result = await res.json();
+  alert(result.message || result.error);
+
+  closeEditModal();
+  loadData();
+}
+
+// ================= HAPUS =================
+async function deleteCard(id) {
+  if (!confirm("Yakin hapus data?")) return;
+
+  const res = await fetch(`/api/rfid-mapping/${id}`, {
+    method: 'DELETE'
+  });
+
+  const result = await res.json();
+  alert(result.message || result.error);
+
+  loadData();
+}
+
+// ================= RENDER =================
+function updateStatsAndRender() {
+  document.getElementById('totalCards').textContent = cardsData.length;
+
+  const uniqueSiswa = new Set(cardsData.map(c => c.nis)).size;
+  document.getElementById('totalSiswa').textContent = uniqueSiswa;
+
+  const uniqueKelas = new Set(cardsData.map(c => c.kelas)).size;
+  document.getElementById('totalKelas').textContent = uniqueKelas;
+
+  document.getElementById('totalAktif').textContent =
+    cardsData.filter(c => c.status === 'Aktif').length;
+
+  applyFilter();
+}
+
+function applyFilter() {
+  const search = document.getElementById('searchInput').value.toLowerCase();
+  const kelas = document.getElementById('filterKelas').value;
+
+  filteredData = cardsData.filter(card => {
+    return (
+      card.nama.toLowerCase().includes(search) ||
+      card.nis.includes(search) ||
+      card.cardUid.toLowerCase().includes(search)
+    ) && (!kelas || card.kelas === kelas);
+  });
+
+  renderTable();
+}
+
+function renderTable() {
+  const tbody = document.getElementById('cardTableBody');
+
+  if (filteredData.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="7" class="text-center py-10">Tidak ada data</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = filteredData.map((card, i) => `
+    <tr>
+      <td>${i+1}</td>
+      <td>${card.nama}</td>
+      <td>${card.nis}</td>
+      <td>${card.kelas}</td>
+      <td>${card.cardUid}</td>
+      <td>${card.status}</td>
+      <td>
+        <button onclick="openEditModal(${card.id})">Edit</button>
+        <button onclick="deleteCard(${card.id})">Hapus</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+// ================= EDIT MODAL =================
+function openEditModal(id) {
+  const card = cardsData.find(c => c.id === id);
+
+  document.getElementById('editId').value = card.id;
+  document.getElementById('editNama').value = card.nama;
+  document.getElementById('editNis').value = card.nis;
+  document.getElementById('editKelas').value = card.kelas;
+  document.getElementById('editCardUid').value = card.cardUid;
+
+  document.getElementById('editModal').classList.add('show');
+}
+
+function closeEditModal() {
+  document.getElementById('editModal').classList.remove('show');
+}
+
+// ================= TAMBAH MODAL =================
+function openTambahModal() {
+  document.getElementById('tambahModal').classList.add('show');
+}
+
+function closeTambahModal() {
+  document.getElementById('tambahModal').classList.remove('show');
+}
+
+// ================= INIT =================
+loadData();
+</script>
+</body>
+</html>

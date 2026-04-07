@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Smart Saga | Kelola Izin</title>
+    
+    <!-- Font & Icon -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: { 50: '#eff6ff', 100: '#dbeafe', 200: '#bfdbfe', 300: '#93c5fd', 400: '#60a5fa', 500: '#3b82f6', 600: '#2563eb', 700: '#1d4ed8', 800: '#1e40af', 900: '#1e3a8a' },
+                        secondary: { 50: '#f0fdfa', 100: '#ccfbf1', 200: '#99f6e4', 300: '#5eead4', 400: '#2dd4bf', 500: '#14b8a6', 600: '#0d9488', 700: '#0f766e', 800: '#115e59', 900: '#134e4a' },
+                        danger: '#ef4444', warning: '#f59e0b', success: '#10b981', dark: '#1f2937',
+                    },
+                    fontFamily: { poppins: ['Poppins', 'sans-serif'] }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        * { font-family: 'Poppins', sans-serif; }
+        .shadow-card { box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -1px rgba(0,0,0,0.06); }
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center; }
+        .modal.show { display: flex; }
+        .modal-content { background: white; border-radius: 12px; padding: 24px; max-width: 600px; width: 90%; max-height: 80vh; overflow-y: auto; }
+        .sidebar-link { transition: 0.2s; color: #4b5563; }
+        .sidebar-link:hover { background: rgba(59,130,246,0.1); color: #1f2937; }
+        .sidebar-link.active { background: linear-gradient(90deg, rgba(59,130,246,0.1), rgba(29,78,216,0.1)); color: #1d4ed8; }
+        .sidebar-link.active div:first-child { background: linear-gradient(135deg, #3b82f6, #1d4ed8) !important; }
+        .sidebar-link.active i { color: white !important; }
+        .sidebar-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; }
+        .sidebar-overlay.show { display: block; }
+        .status-badge { padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 500; display: inline-flex; align-items: center; gap: 4px; }
+        .status-disetujui { background: #d1fae5; color: #065f46; }
+        .sidebar-container { height: 100vh; display: flex; flex-direction: column; }
+        .sidebar-content { flex: 1; overflow-y: auto; }
+        @media print { body * { visibility: hidden; } #printArea, #printArea * { visibility: visible; } #printArea { position: absolute; left: 0; top: 0; width: 100%; padding: 20px; } .no-print { display: none !important; } }
+        .captured-photo { border: 2px solid #3b82f6; border-radius: 8px; padding: 4px; max-width: 200px; }
+        .jadwal-container { max-height: 400px; overflow-y: auto; border: 1px solid #e5e7eb; border-radius: 8px; }
+        .jadwal-header { background: linear-gradient(135deg, #3b82f6, #1d4ed8); color: white; position: sticky; top: 0; z-index: 10; }
+        .jadwal-cell { border-right: 1px solid #e5e7eb; border-bottom: 1px solid #e5e7eb; padding: 10px 8px; text-align: center; }
+        .jadwal-row:hover { background: #f3f4f6; }
+        .day-indicator { background: linear-gradient(135deg, #f59e0b, #d97706); color: white; padding: 4px 12px; border-radius: 20px; font-size: 14px; font-weight: 500; display: inline-block; }
+        .jenis-izin-option { transition: 0.2s; cursor: pointer; }
+        .jenis-izin-option.selected { border-color: #3b82f6; background: #eff6ff; }
+        .break-time-badge { background: #fef3c7; color: #b45309; padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: 500; }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800">
+    <!-- ==================== SIDEBAR ==================== -->
+    <div id="sidebar" class="fixed left-0 top-0 h-screen w-64 bg-white shadow-2xl z-40 transform -translate-x-full lg:translate-x-0 transition-transform duration-300 sidebar-container">
+        <div class="p-6 border-b border-gray-200">
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-primary-500 to-secondary-600 flex items-center justify-center">
+                    <i class="fas fa-chalkboard-teacher text-white text-xl"></i>
+                </div>
+                <div><h1 class="font-bold text-gray-900 text-lg">Smart Saga</h1><p class="text-xs text-primary-600 font-medium">Dashboard Guru</p></div>
+            </div>
+        </div>
+        <div class="sidebar-content p-4">
+            <div class="mb-6">
+                <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3 px-3">NAVIGASI UTAMA</p>
+                <div class="space-y-2">
+                    <a href="dashboard.html" class="sidebar-link flex items-center gap-3 p-3 rounded-xl"><div class="w-10 h-10 rounded-lg bg-primary-100 flex items-center justify-center"><i class="fas fa-tachometer-alt text-primary-600"></i></div><span class="font-medium">Dashboard</span></a>
+                    <a href="absen.html" class="sidebar-link flex items-center gap-3 p-3 rounded-xl"><div class="w-10 h-10 rounded-lg bg-primary-100 flex items-center justify-center"><i class="fas fa-clipboard-check text-primary-600"></i></div><span class="font-medium">Absensi Kelas</span></a>
+                    <a href="rekap.html" class="sidebar-link flex items-center gap-3 p-3 rounded-xl"><div class="w-10 h-10 rounded-lg bg-green-100 flex items-center justify-center"><i class="fas fa-chart-line text-green-600"></i></div><span class="font-medium">Rekap Siswa</span></a>
+                    <a href="izin.html" class="sidebar-link active flex items-center gap-3 p-3 rounded-xl"><div class="w-10 h-10 rounded-lg bg-gradient-to-br from-primary-500 to-secondary-600 flex items-center justify-center"><i class="fas fa-file-signature text-white"></i></div><span class="font-medium">Kelola Izin</span><span class="ml-auto bg-green-500 text-white text-xs px-2 py-1 rounded-full" id="sidebarBadge">0</span></a>
+                </div>
+            </div>
+            <div class="mt-8 p-4 bg-gradient-to-r from-primary-50 to-secondary-50 rounded-2xl border border-primary-100">
+                <p class="text-sm font-semibold text-gray-800 mb-3">Statistik Izin</p>
+                <div class="flex items-center justify-between"><div class="flex items-center gap-2"><div class="w-3 h-3 rounded-full bg-green-500"></div><span class="text-sm text-gray-700">Total Izin</span></div><span class="font-bold text-gray-900" id="sidebarTotalStat">0</span></div>
+            </div>
+        </div>
+        <div class="p-6 border-t border-gray-200 mt-auto"><a href="/logout" class="flex items-center gap-3 p-3 rounded-xl bg-red-50 hover:bg-red-100 transition-colors"><div class="w-10 h-10 rounded-lg bg-red-100 group-hover:bg-red-200 flex items-center justify-center"><i class="fas fa-sign-out-alt text-red-600"></i></div><span class="font-medium text-red-700">Keluar</span></a></div>
+    </div>
+    <div id="sidebarOverlay" class="sidebar-overlay" onclick="toggleSidebar()"></div>
+
+    <!-- ==================== MODAL DETAIL IZIN ==================== -->
+    <div id="detailModal" class="modal"><div class="modal-content"><div class="flex justify-between items-center mb-6"><h3 class="text-xl font-bold text-gray-800">Detail Permohonan Izin</h3><button onclick="closeDetailModal()" class="text-gray-500 hover:text-gray-700"><i class="fas fa-times text-xl"></i></button></div><div id="izinDetailContent"></div><div class="mt-4 flex justify-end"><button onclick="printFromDetail()" class="px-4 py-2 bg-purple-500 text-white rounded-lg hover:bg-purple-600 flex items-center gap-2"><i class="fas fa-print"></i> Cetak Izin</button></div></div></div>
+
+    <!-- ==================== MODAL TAMBAH IZIN ==================== -->
+    <div id="tambahModal" class="modal"><div class="modal-content"><div class="flex justify-between items-center mb-6"><h3 class="text-xl font-bold text-gray-800">Ajukan Permohonan Izin</h3><button onclick="closeTambahModal()" class="text-gray-500 hover:text-gray-700"><i class="fas fa-times text-xl"></i></button></div>
+        <form id="formIzin" onsubmit="submitIzin(event)">
+            <div class="space-y-4">
+                <div class="bg-blue-50 p-4 rounded-lg border border-blue-200"><div class="grid grid-cols-2 gap-4"><div><label class="block text-sm font-medium text-gray-700 mb-1">Tanggal Pengajuan</label><div class="flex items-center gap-2 bg-white p-2 rounded-lg border"><i class="fas fa-calendar-alt text-primary-500"></i><span id="displayTanggal" class="font-medium"></span></div></div><div><label class="block text-sm font-medium text-gray-700 mb-1">Hari</label><div class="flex items-center gap-2 bg-white p-2 rounded-lg border"><i class="fas fa-sun text-primary-500"></i><span id="displayHari" class="font-medium"></span></div></div></div></div>
+                <div><label class="block text-sm font-medium text-gray-700 mb-2">Pilih Siswa <span class="text-red-500">*</span></label><select id="siswaSelect" class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500" required><option value="">Pilih Siswa</option><option value="SIS2024001" data-kelas="10 RPL 1">Andi Wijaya (10 RPL 1)</option><option value="SIS2024002" data-kelas="10 RPL 1">Siti Nurhaliza (10 RPL 1)</option><option value="SIS2024003" data-kelas="10 RPL 1">Budi Santoso (10 RPL 1)</option><option value="SIS2024004" data-kelas="10 RPL 2">Maya Indah (10 RPL 2)</option><option value="SIS2024005" data-kelas="10 RPL 2">Rizki Pratama (10 RPL 2)</option><option value="SIS2024006" data-kelas="11 RPL 1">Dian Permata (11 RPL 1)</option><option value="SIS2024007" data-kelas="11 RPL 1">Ahmad Fauzi (11 RPL 1)</option><option value="SIS2024008" data-kelas="11 RPL 2">Lisa Kartika (11 RPL 2)</option><option value="SIS2024009" data-kelas="11 RPL 2">Rudi Hermawan (11 RPL 2)</option><option value="SIS2024010" data-kelas="11 RPL 3">Nina Sari (11 RPL 3)</option></select></div>
+                <div><label class="block text-sm font-medium text-gray-700 mb-2">Kelas</label><input type="text" id="kelasDisplay" class="w-full p-3 bg-gray-100 border border-gray-300 rounded-lg" readonly placeholder="Kelas akan otomatis terisi"></div>
+                <div><label class="block text-sm font-medium text-gray-700 mb-2">Tanggal Izin <span class="text-red-500">*</span></label><input type="date" id="tanggalIzin" class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500" required onchange="updateJadwalByHari()"></div>
+                <div class="bg-orange-50 p-4 rounded-lg border border-orange-200"><div class="flex items-center gap-2 mb-2"><i class="fas fa-calendar-day text-orange-500"></i><span class="font-medium text-gray-700">Jadwal Hari:</span><span id="selectedHari" class="day-indicator">-</span></div><p class="text-sm text-gray-600">Pilih jam pelajaran atau jam istirahat yang akan diizinkan</p></div>
+                
+                <!-- Jenis Izin -->
+                <div><label class="block text-sm font-medium text-gray-700 mb-3">Jenis Izin <span class="text-red-500">*</span></label><div class="grid grid-cols-2 md:grid-cols-5 gap-3">
+                    <label class="jenis-izin-option flex items-center p-3 border border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50"><input type="radio" name="jenisIzin" value="Izin" class="w-4 h-4 text-primary-600" checked onchange="updateJenisIzinStyle(this)"><span class="ml-2 text-sm text-gray-700">Izin</span></label>
+                    <label class="jenis-izin-option flex items-center p-3 border border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50"><input type="radio" name="jenisIzin" value="Sakit" class="w-4 h-4 text-primary-600" onchange="updateJenisIzinStyle(this)"><span class="ml-2 text-sm text-gray-700">Sakit</span></label>
+                    <label class="jenis-izin-option flex items-center p-3 border border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50"><input type="radio" name="jenisIzin" value="Izin Masuk" class="w-4 h-4 text-primary-600" onchange="updateJenisIzinStyle(this)"><span class="ml-2 text-sm text-gray-700">Izin Masuk</span></label>
+                    <label class="jenis-izin-option flex items-center p-3 border border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50"><input type="radio" name="jenisIzin" value="Izin Keluar" class="w-4 h-4 text-primary-600" onchange="updateJenisIzinStyle(this)"><span class="ml-2 text-sm text-gray-700">Izin Keluar</span></label>
+                    <label class="jenis-izin-option flex items-center p-3 border border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50"><input type="radio" name="jenisIzin" value="Dispensasi" class="w-4 h-4 text-primary-600" onchange="updateJenisIzinStyle(this)"><span class="ml-2 text-sm text-gray-700">Dispensasi</span></label>
+                </div></div>
+                
+                <!-- Pilih Jam -->
+                <div><label class="block text-sm font-medium text-gray-700 mb-2">Pilih Jam <span class="text-red-500">*</span></label><div class="jadwal-container"><table class="w-full text-sm"><thead class="jadwal-header"><th class="jadwal-cell">Jam ke-</th><th class="jadwal-cell">Waktu</th><th class="jadwal-cell">Pilih</th> </thead><tbody id="jadwalTableBody"></tbody> </table></div><p class="text-xs text-gray-500 mt-2"><i class="fas fa-info-circle text-blue-500"></i> Pilih jam yang akan diizinkan (bisa memilih lebih dari satu, termasuk jam istirahat)</p></div>
+                <div id="selectedJamContainer" class="hidden"><label class="block text-sm font-medium text-gray-700 mb-2">Jam yang dipilih:</label><div id="selectedJamList" class="flex flex-wrap gap-2 mb-2"></div><button type="button" onclick="clearSelectedJam()" class="text-xs text-red-600 hover:text-red-800"><i class="fas fa-times"></i> Hapus semua</button></div>
+                <div><label class="block text-sm font-medium text-gray-700 mb-2">Keterangan <span class="text-red-500">*</span></label><textarea id="keterangan" rows="3" class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500" placeholder="Contoh: Ada keperluan keluarga / Sakit / Dll..." required></textarea></div>
+                
+                <!-- Upload Bukti -->
+                <div><label class="block text-sm font-medium text-gray-700 mb-2">Upload Bukti Foto</label><div class="flex gap-3 mb-3"><button type="button" onclick="showFileUpload()" class="flex-1 py-2 px-3 bg-primary-50 text-primary-700 rounded-lg hover:bg-primary-100 flex items-center justify-center gap-2"><i class="fas fa-upload"></i> Upload File</button><button type="button" onclick="showCamera()" class="flex-1 py-2 px-3 bg-green-50 text-green-700 rounded-lg hover:bg-green-100 flex items-center justify-center gap-2"><i class="fas fa-camera"></i> Ambil Foto</button></div>
+                    <div id="fileUploadArea" class="border-2 border-dashed border-gray-300 rounded-lg p-4 text-center"><input type="file" id="buktiFile" name="bukti" accept="image/*" class="hidden" onchange="previewImage(this)"><i class="fas fa-cloud-upload-alt text-4xl text-gray-400 mb-2"></i><p class="text-sm text-gray-600 mb-2">Klik untuk upload atau seret file ke sini</p><button type="button" onclick="document.getElementById('buktiFile').click()" class="bg-primary-500 text-white px-4 py-2 rounded-lg text-sm hover:bg-primary-600">Pilih File</button></div>
+                    <div id="cameraArea" class="hidden"><div id="cameraPreview" class="bg-black rounded-lg overflow-hidden"><video id="video" autoplay playsinline class="w-full"></video></div><canvas id="canvas" class="hidden"></canvas><div class="flex gap-3 mt-3"><button type="button" onclick="capturePhoto()" class="flex-1 bg-green-500 text-white px-4 py-2 rounded-lg hover:bg-green-600 flex items-center justify-center gap-2"><i class="fas fa-camera"></i> Ambil Foto</button><button type="button" onclick="stopCamera()" class="flex-1 bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600">Batal</button></div></div>
+                    <div id="imagePreview" class="hidden mt-3"><p class="text-sm font-medium text-gray-700 mb-2">Preview:</p><img id="previewImg" src="" class="captured-photo max-w-full h-auto"><button type="button" onclick="removeImage()" class="mt-2 text-red-600 text-sm hover:text-red-800"><i class="fas fa-trash"></i> Hapus</button></div>
+                </div>
+            </div>
+            <div class="flex gap-3 pt-6 mt-6 border-t border-gray-200"><button type="button" onclick="closeTambahModal()" class="flex-1 py-3 px-4 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50">Batal</button><button type="submit" class="flex-1 py-3 px-4 bg-primary-500 text-white rounded-lg hover:bg-primary-600 flex items-center justify-center gap-2"><i class="fas fa-paper-plane"></i> Ajukan Izin</button></div>
+        </form>
+    </div></div>
+
+    <!-- ==================== MODAL PRINT PREVIEW ==================== -->
+    <div id="printModal" class="modal"><div class="modal-content max-w-4xl"><div class="flex justify-between items-center mb-6"><h3 class="text-xl font-bold text-gray-800">Preview & Cetak Izin</h3><button onclick="closePrintModal()" class="text-gray-500 hover:text-gray-700"><i class="fas fa-times text-xl"></i></button></div><div id="printArea" class="bg-white p-8 rounded-lg border"></div><div class="flex justify-end gap-3 mt-6 pt-4 border-t"><button onclick="closePrintModal()" class="px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">Tutup</button><button onclick="printIzin()" class="px-6 py-2 bg-primary-500 text-white rounded-lg hover:bg-primary-600 flex items-center gap-2"><i class="fas fa-print"></i> Cetak / Print</button></div></div></div>
+
+    <!-- ==================== MAIN CONTENT ==================== -->
+    <div class="lg:ml-64"><div class="container mx-auto px-4 py-6">
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
+            <div class="flex items-center gap-4"><button onclick="toggleSidebar()" class="w-12 h-12 bg-white rounded-xl shadow-card flex items-center justify-center lg:hidden"><i class="fas fa-bars text-primary-500 text-xl"></i></button><div><h1 class="text-3xl font-bold text-gray-800">Smart Saga | Kelola Izin</h1><p class="text-gray-600 mt-1">Kelola permohonan izin siswa - Dashboard Guru</p></div></div>
+            <div class="flex items-center space-x-4"><div class="hidden md:flex items-center space-x-2 bg-white rounded-lg px-4 py-2 shadow-card"><i class="fas fa-calendar-day text-primary-500"></i><span id="currentDate" class="font-medium"></span></div><button onclick="openTambahModal()" class="flex items-center space-x-2 bg-primary-500 hover:bg-primary-600 text-white px-4 py-2 rounded-lg transition"><i class="fas fa-plus"></i><span>Ajukan Izin</span></button></div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8 max-w-2xl">
+            <div class="bg-white rounded-xl p-5 shadow-card"><div class="flex items-center justify-between"><div><p class="text-gray-500 text-sm">Total Permohonan</p><p class="text-2xl font-bold mt-1" id="totalPermohonan">0</p></div><div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center"><i class="fas fa-file-alt text-primary-500 text-xl"></i></div></div></div>
+            <div class="bg-white rounded-xl p-5 shadow-card"><div class="flex items-center justify-between"><div><p class="text-gray-500 text-sm">Disetujui</p><p class="text-2xl font-bold mt-1" id="totalDisetujui">0</p></div><div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center"><i class="fas fa-check-circle text-success text-xl"></i></div></div></div>
+        </div>
+
+        <div class="bg-white rounded-xl p-5 shadow-card mb-8"><div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4"><div><h2 class="text-xl font-bold text-gray-800"><i class="fas fa-clipboard-list mr-3 text-primary-500"></i> Daftar Permohonan Izin</h2></div><div class="flex flex-wrap gap-3"><input type="text" id="searchInput" placeholder="Cari siswa..." class="pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"><select id="filterKelas" class="border border-gray-300 rounded-lg px-4 py-2"><option value="">Semua Kelas</option><option value="10 RPL 1">10 RPL 1</option><option value="10 RPL 2">10 RPL 2</option><option value="11 RPL 1">11 RPL 1</option><option value="11 RPL 2">11 RPL 2</option><option value="11 RPL 3">11 RPL 3</option></select><button onclick="resetFilter()" class="border border-gray-300 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-50">Reset</button></div></div></div>
+
+        <div class="bg-white rounded-xl shadow-card overflow-hidden mb-8"><div class="overflow-x-auto"><table class="w-full"><thead><tr class="bg-gray-50 border-b border-gray-200"><th class="py-4 px-6 text-left text-xs font-semibold text-gray-600">Siswa</th><th class="py-4 px-6 text-left text-xs font-semibold text-gray-600">Kelas</th><th class="py-4 px-6 text-left text-xs font-semibold text-gray-600">Tanggal</th><th class="py-4 px-6 text-left text-xs font-semibold text-gray-600">Jam</th><th class="py-4 px-6 text-left text-xs font-semibold text-gray-600">Jenis</th><th class="py-4 px-6 text-left text-xs font-semibold text-gray-600">Status</th><th class="py-4 px-6 text-left text-xs font-semibold text-gray-600">Aksi</th> </thead><tbody id="izinTableBody"></tbody> </table></div><div class="px-6 py-4 border-t border-gray-200 flex justify-between items-center"><div class="text-sm text-gray-600">Menampilkan <span id="startRow">0</span>-<span id="endRow">0</span> dari <span id="totalRows">0</span></div><div class="flex space-x-2"><button id="prevPage" class="px-3 py-1 border rounded text-gray-600 hover:bg-gray-50 disabled:opacity-50" disabled><i class="fas fa-chevron-left"></i></button><span class="px-3 py-1 bg-primary-500 text-white rounded" id="currentPageDisplay">1</span><button id="nextPage" class="px-3 py-1 border rounded text-gray-600 hover:bg-gray-50 disabled:opacity-50" disabled><i class="fas fa-chevron-right"></i></button></div></div></div>
+        <div class="mt-10 pt-5 border-t border-gray-200 text-center text-gray-500 text-sm"><p>Smart Saga Attendance System v2.0 • © 2026 SMK Teknologi Indonesia</p></div>
+    </div></div>
+
+    <script>
+        // ==================== DATA & VARIABLES ====================
+        let izinData = [], cameraStream = null, capturedImageData = null, selectedJam = [];
+        let filteredData = [], currentPage = 1;
+        const rowsPerPage = 5;
+        
+        // ==================== JADWAL HARIAN (dengan istirahat) ====================
+        const jadwalHarian = {
+            'Senin': [{ jam: 1, waktu: "06.30 - 07.10", isIstirahat: false }, { jam: 2, waktu: "07.10 - 07.50", isIstirahat: false }, { jam: 3, waktu: "07.50 - 08.30", isIstirahat: false }, { jam: 4, waktu: "08.30 - 09.10", isIstirahat: false }, { jam: "Istirahat 1", waktu: "09.10 - 09.25", isIstirahat: true }, { jam: 5, waktu: "09.25 - 10.05", isIstirahat: false }, { jam: 6, waktu: "10.05 - 10.45", isIstirahat: false }, { jam: 7, waktu: "10.45 - 11.25", isIstirahat: false }, { jam: 8, waktu: "11.25 - 12.05", isIstirahat: false }, { jam: "Istirahat 2", waktu: "12.05 - 12.35", isIstirahat: true }, { jam: 9, waktu: "12.35 - 13.15", isIstirahat: false }, { jam: 10, waktu: "13.15 - 14.05", isIstirahat: false }, { jam: 11, waktu: "14.05 - 14.35", isIstirahat: false }],
+            'Selasa': [{ jam: 1, waktu: "06.30 - 07.10", isIstirahat: false }, { jam: 2, waktu: "07.10 - 07.50", isIstirahat: false }, { jam: 3, waktu: "07.50 - 08.30", isIstirahat: false }, { jam: 4, waktu: "08.30 - 09.10", isIstirahat: false }, { jam: "Istirahat 1", waktu: "09.10 - 09.25", isIstirahat: true }, { jam: 5, waktu: "09.25 - 10.05", isIstirahat: false }, { jam: 6, waktu: "10.05 - 10.45", isIstirahat: false }, { jam: 7, waktu: "10.45 - 11.25", isIstirahat: false }, { jam: 8, waktu: "11.25 - 12.05", isIstirahat: false }, { jam: "Istirahat 2", waktu: "12.05 - 12.35", isIstirahat: true }, { jam: 9, waktu: "12.35 - 13.15", isIstirahat: false }, { jam: 10, waktu: "13.15 - 14.05", isIstirahat: false }, { jam: 11, waktu: "14.05 - 14.35", isIstirahat: false }],
+            'Rabu': [{ jam: 1, waktu: "06.30 - 07.10", isIstirahat: false }, { jam: 2, waktu: "07.10 - 07.50", isIstirahat: false }, { jam: 3, waktu: "07.50 - 08.30", isIstirahat: false }, { jam: 4, waktu: "08.30 - 09.10", isIstirahat: false }, { jam: "Istirahat 1", waktu: "09.10 - 09.25", isIstirahat: true }, { jam: 5, waktu: "09.25 - 10.05", isIstirahat: false }, { jam: 6, waktu: "10.05 - 10.45", isIstirahat: false }, { jam: 7, waktu: "10.45 - 11.25", isIstirahat: false }, { jam: 8, waktu: "11.25 - 12.05", isIstirahat: false }, { jam: "Istirahat 2", waktu: "12.05 - 12.35", isIstirahat: true }, { jam: 9, waktu: "12.35 - 13.15", isIstirahat: false }, { jam: 10, waktu: "13.15 - 14.05", isIstirahat: false }, { jam: 11, waktu: "14.05 - 14.35", isIstirahat: false }],
+            'Kamis': [{ jam: 1, waktu: "06.30 - 07.10", isIstirahat: false }, { jam: 2, waktu: "07.10 - 07.50", isIstirahat: false }, { jam: 3, waktu: "07.50 - 08.30", isIstirahat: false }, { jam: 4, waktu: "08.30 - 09.10", isIstirahat: false }, { jam: "Istirahat 1", waktu: "09.10 - 09.25", isIstirahat: true }, { jam: 5, waktu: "09.25 - 10.05", isIstirahat: false }, { jam: 6, waktu: "10.05 - 10.45", isIstirahat: false }, { jam: 7, waktu: "10.45 - 11.25", isIstirahat: false }, { jam: 8, waktu: "11.25 - 12.05", isIstirahat: false }, { jam: "Istirahat 2", waktu: "12.05 - 12.35", isIstirahat: true }, { jam: 9, waktu: "12.35 - 13.15", isIstirahat: false }, { jam: 10, waktu: "13.15 - 14.05", isIstirahat: false }, { jam: 11, waktu: "14.05 - 14.35", isIstirahat: false }],
+            'Jumat': [{ jam: 1, waktu: "06.30 - 07.10", isIstirahat: false }, { jam: 2, waktu: "07.10 - 07.50", isIstirahat: false }, { jam: 3, waktu: "07.50 - 08.30", isIstirahat: false }, { jam: 4, waktu: "08.30 - 09.10", isIstirahat: false }, { jam: "Istirahat 1", waktu: "09.10 - 09.25", isIstirahat: true }, { jam: 5, waktu: "09.25 - 10.05", isIstirahat: false }, { jam: 6, waktu: "10.05 - 10.45", isIstirahat: false }, { jam: 7, waktu: "10.45 - 11.25", isIstirahat: false }, { jam: 8, waktu: "11.25 - 12.05", isIstirahat: false }, { jam: "Istirahat 2", waktu: "12.05 - 12.35", isIstirahat: true }, { jam: 9, waktu: "12.35 - 13.15", isIstirahat: false }, { jam: 10, waktu: "13.15 - 14.05", isIstirahat: false }, { jam: 11, waktu: "14.05 - 14.35", isIstirahat: false }]
+        };
+        
+        // ==================== UTILITY FUNCTIONS ====================
+        const now = new Date();
+        document.getElementById('currentDate').textContent = now.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+        function updateDateDisplay() { const t = new Date(); document.getElementById('displayHari').textContent = t.toLocaleDateString('id-ID', { weekday: 'long' }); document.getElementById('displayTanggal').textContent = t.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }); }
+        function getHariFromDate(d) { return new Date(d).toLocaleDateString('id-ID', { weekday: 'long' }); }
+        function updateJenisIzinStyle(r) { document.querySelectorAll('.jenis-izin-option').forEach(o => o.classList.remove('border-primary-500', 'bg-primary-50')); r.closest('label').classList.add('border-primary-500', 'bg-primary-50'); }
+        function convertToTimeFormat(w) { if (!w) return null; let [j, m] = w.split('.'); return `${j.padStart(2, '0')}:${(m || '0').padStart(2, '0')}:00`; }
+        
+        // ==================== JADWAL FUNCTIONS ====================
+        function renderJadwalByHari(hari) {
+            const tbody = document.getElementById('jadwalTableBody'); tbody.innerHTML = '';
+            const jadwal = jadwalHarian[hari] || jadwalHarian['Senin'];
+            jadwal.forEach(item => {
+                const row = document.createElement('tr'); row.className = 'jadwal-row';
+                const bgColor = item.isIstirahat ? 'bg-yellow-50' : '';
+                const breakBadge = item.isIstirahat ? '<span class="break-time-badge ml-1">Istirahat</span>' : '';
+                row.innerHTML = `<td class="jadwal-cell ${bgColor} font-medium">${item.jam} ${breakBadge}<td class="jadwal-cell ${bgColor}">${item.waktu}<td class="jadwal-cell ${bgColor}"><input type="checkbox" class="jam-checkbox w-4 h-4 text-primary-600" data-jam="${item.jam}" data-waktu="${item.waktu}" data-istirahat="${item.isIstirahat}" data-jamMulai="${item.waktu.split(' - ')[0]}" data-jamSelesai="${item.waktu.split(' - ')[1]}" onchange="toggleJam(this)">`;
+                tbody.appendChild(row);
+            });
+        }
+        function updateJadwalByHari() { const t = document.getElementById('tanggalIzin').value; if (!t) return; document.getElementById('selectedHari').textContent = getHariFromDate(t); clearSelectedJam(); renderJadwalByHari(getHariFromDate(t)); }
+        function toggleJam(cb) { if (cb.checked) selectedJam.push({ jam: cb.dataset.jam, waktu: cb.dataset.waktu, isIstirahat: cb.dataset.istirahat === 'true', jamMulai: cb.dataset.jammulai, jamSelesai: cb.dataset.jamselesai }); else selectedJam = selectedJam.filter(i => i.jam != cb.dataset.jam); updateSelectedJamDisplay(); }
+        function updateSelectedJamDisplay() { const c = document.getElementById('selectedJamContainer'), l = document.getElementById('selectedJamList'); if (selectedJam.length) { c.classList.remove('hidden'); l.innerHTML = selectedJam.map(i => `<span class="inline-flex gap-1 px-3 py-1 ${i.isIstirahat ? 'bg-orange-100 text-orange-800' : 'bg-primary-100 text-primary-800'} rounded-full text-xs"><i class="fas fa-clock"></i> ${i.jam} (${i.waktu}) ${i.isIstirahat ? '• Istirahat' : ''}</span>`).join(''); } else c.classList.add('hidden'); }
+        function clearSelectedJam() { selectedJam = []; document.querySelectorAll('.jam-checkbox').forEach(cb => cb.checked = false); updateSelectedJamDisplay(); }
+        document.getElementById('siswaSelect')?.addEventListener('change', function() { const opt = this.options[this.selectedIndex]; if (opt.value) document.getElementById('kelasDisplay').value = opt.getAttribute('data-kelas') || ''; else document.getElementById('kelasDisplay').value = ''; });
+        
+        // ==================== CAMERA & UPLOAD FUNCTIONS ====================
+        function showFileUpload() { document.getElementById('fileUploadArea').classList.remove('hidden'); document.getElementById('cameraArea').classList.add('hidden'); if (cameraStream) stopCamera(); }
+        function showCamera() { document.getElementById('fileUploadArea').classList.add('hidden'); document.getElementById('cameraArea').classList.remove('hidden'); startCamera(); }
+        async function startCamera() { try { cameraStream = await navigator.mediaDevices.getUserMedia({ video: true }); document.getElementById('video').srcObject = cameraStream; } catch (e) { alert('Tidak dapat mengakses kamera'); } }
+        function stopCamera() { if (cameraStream) { cameraStream.getTracks().forEach(t => t.stop()); cameraStream = null; } document.getElementById('fileUploadArea').classList.remove('hidden'); document.getElementById('cameraArea').classList.add('hidden'); }
+        function capturePhoto() { const v = document.getElementById('video'), c = document.getElementById('canvas'); c.width = v.videoWidth; c.height = v.videoHeight; c.getContext('2d').drawImage(v, 0, 0); capturedImageData = c.toDataURL('image/png'); document.getElementById('previewImg').src = capturedImageData; document.getElementById('imagePreview').classList.remove('hidden'); stopCamera(); }
+        function previewImage(i) { if (i.files && i.files[0]) { const r = new FileReader(); r.onload = e => { capturedImageData = e.target.result; document.getElementById('previewImg').src = capturedImageData; document.getElementById('imagePreview').classList.remove('hidden'); }; r.readAsDataURL(i.files[0]); } }
+        function removeImage() { document.getElementById('imagePreview').classList.add('hidden'); document.getElementById('buktiFile').value = ''; capturedImageData = null; }
+        
+        // ==================== API CALLS ====================
+        async function submitIzin(e) { e.preventDefault(); if (selectedJam.length === 0) { alert('Pilih minimal 1 jam!'); return; } const s = document.getElementById('siswaSelect'); if (!s.value) { alert('Pilih siswa!'); return; } const fd = new FormData(); fd.append('siswa_nis', s.value); fd.append('siswa_nama', s.options[s.selectedIndex].text.split(' (')[0]); fd.append('kelas', document.getElementById('kelasDisplay').value); fd.append('tanggal_izin', document.getElementById('tanggalIzin').value); fd.append('jenis_izin', document.querySelector('input[name="jenisIzin"]:checked').value); fd.append('keterangan', document.getElementById('keterangan').value); fd.append('status', 'disetujui'); selectedJam.sort((a, b) => (a.jam.toString() > b.jam.toString() ? 1 : -1)); fd.append('jam_mulai', convertToTimeFormat(selectedJam[0].jamMulai)); fd.append('jam_selesai', convertToTimeFormat(selectedJam[selectedJam.length - 1].jamSelesai)); if (capturedImageData) fd.append('bukti_base64', capturedImageData); const fileInput = document.getElementById('buktiFile'); if (fileInput.files.length) fd.append('bukti', fileInput.files[0]); try { const res = await fetch('/api/izin/kirim', { method: 'POST', body: fd }); const result = await res.json(); if (result.success) { await loadIzinFromServer(); closeTambahModal(); alert('Izin berhasil diajukan!'); } else alert('Gagal: ' + result.message); } catch (e) { alert('Koneksi error'); } }
+        async function loadIzinFromServer() { try { const res = await fetch('/api/izin'); if (res.ok) { const data = await res.json(); izinData = data.map(i => ({ id: i.id, siswa: i.nama_siswa, nis: i.nis, kelas: i.kelas, tanggal: i.tanggal_izin, jamMulai: i.jam_mulai?.substring(0, 5), jamSelesai: i.jam_selesai?.substring(0, 5), jenis: i.jenis_izin, keterangan: i.keterangan, bukti: i.bukti_foto })); } else izinData = []; filteredData = [...izinData]; renderIzinTable(); updateStats(); } catch (e) { izinData = []; filteredData = []; renderIzinTable(); updateStats(); } }
+        
+        // ==================== TABLE RENDER ====================
+        function renderIzinTable() { const tbody = document.getElementById('izinTableBody'); const start = (currentPage - 1) * rowsPerPage; const pageData = filteredData.slice(start, start + rowsPerPage); if (pageData.length === 0) tbody.innerHTML = '<tr><td colspan="7" class="py-12 text-center text-gray-500">Belum ada permohonan izin</td></tr>'; else tbody.innerHTML = pageData.map(i => `<tr class="hover:bg-gray-50"><td class="py-4 px-6"><div class="flex items-center"><div class="w-10 h-10 bg-primary-100 rounded-full flex items-center justify-center mr-3"><i class="fas fa-user text-primary-500"></i></div><div><p class="font-medium">${i.siswa}</p><p class="text-sm text-gray-500">NIS: ${i.nis}</p></div></div><td class="py-4 px-6">${i.kelas}<td class="py-4 px-6">${new Date(i.tanggal).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}<td class="py-4 px-6">${i.jamMulai && i.jamSelesai ? `${i.jamMulai} - ${i.jamSelesai}` : '-'}<td class="py-4 px-6"><span class="px-3 py-1 rounded-full text-xs font-medium ${i.jenis === 'Izin' ? 'bg-blue-100 text-blue-800' : i.jenis === 'Sakit' ? 'bg-red-100 text-red-800' : i.jenis === 'Izin Masuk' ? 'bg-purple-100 text-purple-800' : i.jenis === 'Izin Keluar' ? 'bg-orange-100 text-orange-800' : 'bg-green-100 text-green-800'}">${i.jenis}</span><td class="py-4 px-6"><span class="status-badge status-disetujui"><i class="fas fa-check"></i> Disetujui</span><td class="py-4 px-6"><div class="flex space-x-2"><button onclick="viewDetail(${i.id})" class="px-3 py-1 bg-blue-50 hover:bg-blue-100 text-blue-700 rounded-lg"><i class="fas fa-eye"></i></button><button onclick="showPrintPreview(${i.id})" class="px-3 py-1 bg-purple-50 hover:bg-purple-100 text-purple-700 rounded-lg"><i class="fas fa-print"></i></button></div>`).join('');
+            document.getElementById('startRow').textContent = filteredData.length ? start + 1 : 0; document.getElementById('endRow').textContent = Math.min(start + rowsPerPage, filteredData.length); document.getElementById('totalRows').textContent = filteredData.length; document.getElementById('currentPageDisplay').textContent = currentPage; document.getElementById('prevPage').disabled = currentPage === 1 || filteredData.length === 0; document.getElementById('nextPage').disabled = start + rowsPerPage >= filteredData.length || filteredData.length === 0; }
+        
+        // ==================== DETAIL & PRINT ====================
+        async function viewDetail(id) { try { const res = await fetch(`/api/izin/${id}`); const i = await res.json(); document.getElementById('izinDetailContent').innerHTML = `<div class="space-y-3"><p><strong>Nama:</strong> ${i.nama_siswa}</p><p><strong>NIS:</strong> ${i.nis}</p><p><strong>Kelas:</strong> ${i.kelas}</p><p><strong>Tanggal:</strong> ${new Date(i.tanggal_izin).toLocaleDateString('id-ID')}</p><p><strong>Jenis:</strong> ${i.jenis_izin}</p><p><strong>Keterangan:</strong> ${i.keterangan}</p>${i.bukti_foto ? `<img src="${i.bukti_foto}" class="max-w-full rounded-lg mt-2">` : ''}</div>`; document.getElementById('detailModal').classList.add('show'); } catch (e) { alert('Gagal load detail'); } }
+        function printFromDetail() { const id = izinData[0]?.id; if (id) showPrintPreview(id); else alert('Tidak ada data'); }
+        function showPrintPreview(id) { const izin = izinData.find(i => i.id === id); if (!izin) return; const tgl = new Date(izin.tanggal); const jamText = izin.jamMulai && izin.jamSelesai ? `${izin.jamMulai} - ${izin.jamSelesai}` : '-'; const buktiHTML = izin.bukti ? `<div class="mt-4"><p class="font-semibold mb-2">Bukti Pendukung:</p><img src="${izin.bukti}" class="max-w-xs rounded-lg border"></div>` : ''; const today = new Date(); const printContent = `<div class="print-content"><div class="text-center mb-6"><h2 class="text-2xl font-bold">SMK TEKNOLOGI INDONESIA</h2><p class="text-gray-600">Jl. Pendidikan No. 123, Kota Bandung</p><hr class="my-4 border-2"><h3 class="text-xl font-bold text-primary-600">SURAT IZIN SISWA</h3><p class="text-sm">No. IZN/${izin.id}/SMK/${new Date().getFullYear()}</p></div><div class="space-y-4"><div class="border-b pb-4"><h4 class="font-semibold text-lg mb-3">Data Siswa</h4><div class="grid grid-cols-3 gap-2"><p class="text-sm">Nama Lengkap</p><p class="text-sm col-span-2">: ${izin.siswa}</p><p class="text-sm">NIS</p><p class="text-sm col-span-2">: ${izin.nis}</p><p class="text-sm">Kelas</p><p class="text-sm col-span-2">: ${izin.kelas}</p></div></div><div class="border-b pb-4"><h4 class="font-semibold text-lg mb-3">Detail Permohonan</h4><div class="grid grid-cols-3 gap-2"><p class="text-sm">Jenis Izin</p><p class="text-sm col-span-2">: ${izin.jenis}</p><p class="text-sm">Tanggal Izin</p><p class="text-sm col-span-2">: ${tgl.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</p><p class="text-sm">Waktu Izin</p><p class="text-sm col-span-2">: ${jamText}</p><p class="text-sm">Keterangan</p><p class="text-sm col-span-2">: ${izin.keterangan}</p></div></div>${buktiHTML}<div class="mt-8"><p class="text-sm mb-6 text-right">Bandung, ${today.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}</p><div class="grid grid-cols-3 gap-4 mt-12"><div class="text-center"><p class="text-sm font-medium mb-8">Guru Piket,</p><div class="mt-12"><p class="font-medium">___________________</p><p class="text-xs mt-1">NIP. ........................</p></div></div><div class="text-center"><p class="text-sm font-medium mb-8">Guru Pengajar,</p><div class="mt-12"><p class="font-medium">___________________</p><p class="text-xs mt-1">NIP. ........................</p></div></div><div class="text-center"><p class="text-sm font-medium mb-8">Wali Kelas,</p><div class="mt-12"><p class="font-medium">___________________</p><p class="text-xs mt-1">NIP. ........................</p></div></div></div></div><div class="text-xs text-gray-500 mt-8 pt-4 border-t text-center"><p>Dokumen ini digenerate oleh sistem Smart Saga • Status: DISETUJUI</p></div></div>`; document.getElementById('printArea').innerHTML = printContent; document.getElementById('printModal').classList.add('show'); }
+        function closePrintModal() { document.getElementById('printModal').classList.remove('show'); }
+        function printIzin() { window.print(); }
+        
+        // ==================== FILTER & STATS ====================
+        function updateStats() { document.getElementById('totalPermohonan').textContent = izinData.length; document.getElementById('totalDisetujui').textContent = izinData.length; document.getElementById('sidebarBadge').textContent = izinData.length; document.getElementById('sidebarTotalStat').textContent = izinData.length; }
+        function filterData() { const s = document.getElementById('searchInput').value.toLowerCase(), k = document.getElementById('filterKelas').value; filteredData = izinData.filter(i => (i.siswa.toLowerCase().includes(s) || i.nis.includes(s)) && (!k || i.kelas === k)); currentPage = 1; renderIzinTable(); }
+        function resetFilter() { document.getElementById('searchInput').value = ''; document.getElementById('filterKelas').value = ''; filteredData = [...izinData]; currentPage = 1; renderIzinTable(); }
+        
+        // ==================== MODAL CONTROLS ====================
+        function openTambahModal() { updateDateDisplay(); document.getElementById('tanggalIzin').value = ''; document.getElementById('selectedHari').textContent = '-'; document.getElementById('jadwalTableBody').innerHTML = ''; document.getElementById('formIzin').reset(); document.getElementById('kelasDisplay').value = ''; document.getElementById('imagePreview').classList.add('hidden'); document.getElementById('fileUploadArea').classList.remove('hidden'); document.getElementById('cameraArea').classList.add('hidden'); capturedImageData = null; clearSelectedJam(); document.querySelectorAll('.jenis-izin-option').forEach(o => o.classList.remove('border-primary-500', 'bg-primary-50')); document.querySelector('input[name="jenisIzin"][value="Izin"]').checked = true; document.querySelector('input[name="jenisIzin"][value="Izin"]').closest('label').classList.add('border-primary-500', 'bg-primary-50'); document.getElementById('tambahModal').classList.add('show'); }
+        function closeTambahModal() { document.getElementById('tambahModal').classList.remove('show'); if (cameraStream) stopCamera(); }
+        function closeDetailModal() { document.getElementById('detailModal').classList.remove('show'); }
+        function toggleSidebar() { const s = document.getElementById('sidebar'), o = document.getElementById('sidebarOverlay'); s.classList.toggle('-translate-x-full'); o.classList.toggle('show'); document.body.style.overflow = s.classList.contains('-translate-x-full') ? 'auto' : 'hidden'; }
+        
+        // ==================== EVENT LISTENERS ====================
+        document.getElementById('searchInput')?.addEventListener('input', filterData); document.getElementById('filterKelas')?.addEventListener('change', filterData);
+        document.getElementById('nextPage')?.addEventListener('click', () => { if (currentPage < Math.ceil(filteredData.length / rowsPerPage)) { currentPage++; renderIzinTable(); } });
+        document.getElementById('prevPage')?.addEventListener('click', () => { if (currentPage > 1) { currentPage--; renderIzinTable(); } });
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeDetailModal(); closeTambahModal(); closePrintModal(); if (cameraStream) stopCamera(); } });
+        document.addEventListener('DOMContentLoaded', async () => { await loadIzinFromServer(); updateDateDisplay(); document.getElementById('tanggalIzin').min = new Date().toISOString().split('T')[0]; });
+        
+        window.showPrintPreview = showPrintPreview; window.printFromDetail = printFromDetail;
+    </script>
+</body>
+</html>

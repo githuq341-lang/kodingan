@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Saga | Persetujuan Izin</title>
+
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f5f7fb;
+      display: flex;
+    }
+
+    /* SIDEBAR */
+    .sidebar {
+      width: 260px;
+      background: linear-gradient(180deg, #2575fc, #6a11cb);
+      color: white;
+      min-height: 100vh;
+      padding: 30px 20px;
+      position: relative;
+    }
+
+    .sidebar h2 {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    .sidebar a {
+      display: block;
+      padding: 14px 18px;
+      margin-bottom: 12px;
+      color: white;
+      text-decoration: none;
+      border-radius: 10px;
+      font-weight: 600;
+    }
+
+    .sidebar a:hover {
+      background: rgba(255,255,255,0.2);
+    }
+
+    .sidebar-bottom {
+      position: absolute;
+      bottom: 20px;
+      left: 20px;
+      right: 20px;
+    }
+
+    .logout-btn {
+      display: block;
+      padding: 14px;
+      border-radius: 10px;
+      background: rgba(255,82,82,0.3);
+      color: white;
+      text-align: center;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .logout-btn:hover {
+      background: rgba(255,82,82,0.5);
+    }
+
+    /* CONTENT */
+    .content {
+      flex: 1;
+    }
+
+    .navbar {
+      background: linear-gradient(135deg, #2575fc, #6a11cb);
+      color: white;
+      padding: 15px 30px;
+      font-size: 1.3rem;
+      font-weight: bold;
+    }
+
+    .container {
+      padding: 40px;
+    }
+
+    .card {
+      background: white;
+      padding: 30px;
+      border-radius: 16px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+    }
+
+    th, td {
+      padding: 14px;
+      border-bottom: 1px solid #eee;
+      text-align: left;
+    }
+
+    th {
+      background: #f0f2f7;
+      font-weight: 600;
+    }
+
+    .status {
+      font-weight: bold;
+      text-transform: capitalize;
+    }
+
+    button {
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .setuju {
+      background: #00c853;
+      color: white;
+    }
+
+    .tolak {
+      background: #ff5252;
+      color: white;
+    }
+  </style>
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <h2>Admin Smart Saga</h2>
+  <a href="admin.html">📊 Dashboard</a>
+  <a href="kartu.html">➕ Kartu Siswa</a>
+  <a href="profile.html">👤 Profile</a>
+  <a href="izin.html">📄 Izin Siswa</a>
+
+  <!-- LOGOUT -->
+  <div class="sidebar-bottom">
+    <a href="login.html" class="" onclick="logout()">🚪 Logout</a>
+  </div>
+</div>
+
+<!-- CONTENT -->
+<div class="content">
+  <div class="navbar">📋 Persetujuan Izin Siswa</div>
+
+  <div class="container">
+    <div class="card">
+      <table>
+        <thead>
+          <tr>
+            <th>Nama</th>
+            <th>Kelas</th>
+            <th>Alasan</th>
+            <th>Foto</th>
+            <th>Status</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="data-izin"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+let izin = JSON.parse(localStorage.getItem("izinSiswa")) || [];
+const tbody = document.getElementById("data-izin");
+
+function render() {
+  tbody.innerHTML = "";
+
+  if (izin.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="6">Belum ada pengajuan izin</td></tr>`;
+    return;
+  }
+
+  izin.forEach((d, i) => {
+    tbody.innerHTML += `
+      <tr>
+        <td>${d.nama}</td>
+        <td>${d.kelas}</td>
+        <td>${d.alasan}</td>
+        <td>${d.foto}</td>
+        <td class="status">${d.status}</td>
+        <td>
+          <button class="setuju" onclick="setujui(${i})">Setujui</button>
+          <button class="tolak" onclick="tolak(${i})">Tolak</button>
+        </td>
+      </tr>
+    `;
+  });
+}
+
+function setujui(index) {
+  izin[index].status = "disetujui";
+  localStorage.setItem("izinSiswa", JSON.stringify(izin));
+  render();
+}
+
+function tolak(index) {
+  izin[index].status = "ditolak";
+  localStorage.setItem("izinSiswa", JSON.stringify(izin));
+  render();
+}
+
+render();
+</script>
+
+</body>
+</html>
